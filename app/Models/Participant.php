@@ -21,6 +21,24 @@ class Participant extends Model
     ];
 
     /**
+     * Whether this participant can be listed as a student author.
+     * `role` wins when set; legacy rows without a role fall back to `type`
+     * (0 or null = student). Type 2 marks a deleted participant.
+     */
+    public function isStudent(): bool
+    {
+        if ((int) $this->type === 2) {
+            return false;
+        }
+
+        if (! empty($this->role)) {
+            return $this->role === 'student';
+        }
+
+        return $this->type === null || (int) $this->type === 0;
+    }
+
+    /**
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function registration()

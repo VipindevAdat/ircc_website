@@ -41,7 +41,7 @@
                             <p>{{ $category->name }}</p>
                         </div>
                         <div class="col-md-6">
-                            <h6>Abstract Domain</h6>
+                            <h6>Abstract Type</h6>
                             <p>{{ $abstractDomain->domain }}</p>
                         </div>
                     </div>

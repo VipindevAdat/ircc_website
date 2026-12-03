@@ -31,25 +31,11 @@
                                     </h5>
                                 </div>
                             @endif
-                            @php
-                                $hasCompletedPayment = \App\Models\Payment::where('registration_id', $user->id)
-                                    ->where('payment_status', 3)
-                                    ->exists();
-                                // Abstract upload only active when fully paid (amountPayable == 0)
-                                $isFullyPaid = isset($payment_summary) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-                                $abstractStatusMp = optional($settings->where('code','abstract_status')->first())->value;
-                                $abstractNavVisibleMp = \App\Models\AbstractSubmission::dashboardAbstractNavVisible(
-                                    $user->id,
-                                    (bool) $abstractStatusMp,
-                                    $hasCompletedPayment && $isFullyPaid
-                                );
-                                $abstractNavLabelMp = \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id);
-                            @endphp
-                            @if($hasCompletedPayment && $isFullyPaid && $abstractNavVisibleMp)
+                            @if(\App\Models\AbstractSubmission::canOpenFromDashboard($user->id))
                             <div style="text-align: center; width: 100%; margin-top: 20px; margin-bottom: 20px;">
                                     <a href="javascript:void(0);" class="dynamic-link button-round reg_register"
                                         data-url="{{ route('abstract.create') }}"  data-class="link-abstract"
-                                    >{{ $abstractNavLabelMp }}</a>
+                                    >{{ \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id) }}</a>
                                 </div>
                             @endif
                         </div> 

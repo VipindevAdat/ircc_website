@@ -14,37 +14,6 @@
     <div class="container">
         <div class="donate-detais">
             <div class="donate-form">
-                @if($payment_summary['amountPayable']>0 && empty($paymentApprovePending) && empty($paymentApproveRejected))
-                <div class="donate-form form-inner">
-                    <div class="row g-3 mt-2">
-                        <div class="col-md-12">
-                            <div class="contact-detail-container item-center" style="align-items: center;text-align: center;">
-                            <div class="pb-4">
-                            <span style="height: 75px;color:#F15B43;"><i class="fa fa-info-circle" style="font-size: 45px;"></i></span>
-                            </div>
-                            <div style="font-size: 12px; color: #333; text-align: center;">
-                                 <h2 style="font-size: 40px;">Payment is pending</h2>
-                                
-                            </div>
-                            <div style="font-size: 16px; color: #333; text-align: center;">
-                            <p>Add payment to continue on adding abstract.</p>
-                            </div>
-                            </div>
-                        </div>
-                        @if($payment_summary['amountPayable']>0)
-                            <div class="col-md-12 d-flex justify-content-center">
-                                <h5 style="font-weight: bold;">
-                                    Payment Pending : ${{$payment_summary['amountPayable'] }}
-                                </h5>
-                            </div>
-                            <div class="d-flex justify-content-center align-items-center mt-3 mb-5">
-                                <a href="javascript:void(0);" class="dynamic-link button-round reg_register make_payment"
-                                    data-url="{{ route('payment.index') }}" data-class="link-payment">Make Payment</a>
-                            </div>
-                        @endif
-                    </div> 
-                </div>
-                @else
                 @if(!empty($paymentApprovePending))
                 <div class="donate-form form-inner p-3">
                     <div class="row">
@@ -150,7 +119,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
-                            @if($userAbstracts->count() < 2)
+                            @if($canAddAbstract)
                                 <div class="text-end">
                                     <button type="button"
                                             class="outline-round"
@@ -159,7 +128,7 @@
                                         + Add New Abstract
                                     </button>
                                 </div>
-                            @else
+                            @elseif($userAbstracts->count() >= 2)
                                 <p style="font-size: 13px; color: #666; margin-top: 8px;">
                                     You have reached the maximum of 2 abstracts for this registration.
                                 </p>
@@ -174,6 +143,7 @@
                         </div>
                     @endif
 
+                    @if(isset($abstract) || $canAddAbstract)
                     <form  method="post" class="donate-form" action="{{optional($abstract)->id ?route('abstract.update',optional($abstract)->id)  : route('abstract.store')}}" id="abstract-form">
                         @csrf
                         @if(isset($abstract))
@@ -234,9 +204,9 @@
                                     <div id="category_error" class="category_id1" style="color: #F15B43; display: none;">Category is required.</div>
                                 </div>                                
                                 <div class="col-md-6 form-group">
-                                    <label for="abstract_domain" class="form-label">Abstract Topic Domain *</label>
+                                    <label for="abstract_domain" class="form-label">Abstract Type *</label>
                                     <select id="abstract_domain" name="abstract_domain" class="abstract-form-control">
-                                        <option value="" disabled selected>Select Topic Domain</option>
+                                        <option value="" disabled selected>Select Abstract Type</option>
                                         @foreach($abstractDomains as $domain)
                                             <option
                                                 value="{{ $domain->id }}"
@@ -245,7 +215,7 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <div id="domain_error" class="abstract_domain1"  style="color: #F15B43; display: none;">Abstract Topic Domain is required.</div>
+                                    <div id="domain_error" class="abstract_domain1"  style="color: #F15B43; display: none;">Abstract Type is required.</div>
                                 </div>
 
 
@@ -258,7 +228,7 @@
                                         <legend class="form-label float-none w-auto p-0 mb-0" style="font-size: 1rem;">Student Authors *</legend>
                                     <div class="border p-3 form-control form-control-abstract mt-1" style="max-height: 90px; overflow-y: auto; border-radius: 5px;">
                                         @foreach($participants as $participant)
-                                            @if($participant->type === 0)
+                                            @if($participant->isStudent())
                                                 <div>
                                                     <input
                                                         type="checkbox"
@@ -272,6 +242,9 @@
                                                 </div>
                                             @endif
                                         @endforeach
+                                        @if(! $participants->contains(fn ($p) => $p->isStudent()))
+                                            <span class="text-muted small">Add a student participant before creating an abstract.</span>
+                                        @endif
                                     </div>
                                     <div id="authors_error"  style="color: #F15B43; display: none;">At least one student author must be selected.</div>
                                     </fieldset>
@@ -295,7 +268,7 @@
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="correspondent_author" class="form-label">Corresponding Author Email *</label>
-                                    <input type="email" id="correspondent_author" name="correspondent_author" value="{{$user->email}}" class="form-control abstract-form-control">
+                                    <input type="email" id="correspondent_author" name="correspondent_author" value="{{ filter_var(optional($abstract)->correspondent_author, FILTER_VALIDATE_EMAIL) ?: $user->email }}" class="form-control abstract-form-control">
                                     <div id="email_error" class="correspondent_author1" style="color: #F15B43; display: none;">Please enter a valid corresponding author email.</div>
                                 </div>
                                 <!-- Abstract Title -->
@@ -398,8 +371,8 @@
                             </p>
                         @endif
                     </form>
+                    @endif
                 </div>
-                @endif
             </div>
         </div>
     </div>

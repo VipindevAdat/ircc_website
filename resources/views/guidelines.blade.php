@@ -95,7 +95,7 @@
                            <ul>
                               <li>An abstract should be of maximum 250 words.</li>
                               <li>The abstract should have a title and references.</li>
-                              <li>An appropriate topic domain should be selected for each abstract.</li>
+                              <li>An appropriate abstract type should be selected for each abstract.</li>
                               <li>Abstracts can only be submitted after registration through the website.</li>
                               <li>At least one student who is an author of the abstract should be registered for the conference.</li>
                               <li>The teacher/guardian who is registering the team will be the corresponding author for the abstract. All communications regarding the abstract will be sent to the registered email address.</li>

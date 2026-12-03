@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('page-title', 'Abstract Domain')
+@section('page-title', 'Abstract Type')
 
 @section('content')
     <div class="row flex-column-reverse flex-md-row">
@@ -13,11 +13,11 @@
                                 @csrf
                                 {{ $domain->id ? method_field('PUT'):'' }}
                                 <div class="card-body">
-                                    <h6 class="card-title mb-4">{{ $domain->id ? 'Edit' : 'Add' }} Abstract Domain</h6>
+                                    <h6 class="card-title mb-4">{{ $domain->id ? 'Edit' : 'Add' }} Abstract Type</h6>
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="mb-3">
-                                                <label class="form-label">Abstract Domain Topic</label>
+                                                <label class="form-label">Abstract Type</label>
                                                 <input type="text" class="form-control" name="domain" value="{{old('domain', ($domain->domain ? $domain->domain : '' ))}}" required>
                                                 @if ($errors->has('domain'))
                                                     <div  class="invalid-feedback d-block">

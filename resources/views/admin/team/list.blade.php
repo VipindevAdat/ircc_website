@@ -58,6 +58,9 @@
                             <form class="mb-3 mb-md-0">
                                 <div class="row g-3">
                                     <div class="col-md-6">
+                                        @include('admin.components.year-filter')
+                                    </div>
+                                    <div class="col-md-6">
                                         <select class="form-select" id="sort">
                                             <option>Sort by</option>
                                             <option data-sort="asc" data-column="1" value="">Name A-z</option>
@@ -154,7 +157,7 @@ $(document).ready(function() {
         ajax: {
             url: '{{ route('admin.team.index') }}',
             data: function(d) {
-                
+                d.year = $('#year-filter').val();
             }
         },
 

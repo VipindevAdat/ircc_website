@@ -22,7 +22,7 @@ class LandingPageController extends Controller
 
     public function create()
     {
-        return view('admin.landing-pages.form', ['landingPage' => new LandingPage()]);
+        return view('admin.landing-pages.form', ['landingPage' => new LandingPage(['is_active' => true])]);
     }
 
     public function store(Request $request)
@@ -59,6 +59,11 @@ class LandingPageController extends Controller
             'video' => 'nullable|file|mimetypes:video/mp4,video/webm,video/ogg|max:102400',
             'video_thumbnail' => 'nullable|file|image|max:5120',
         ]);
+        if ($landingPage->is_current && $request->has('is_active') && !$request->boolean('is_active')) {
+            return redirect()->route('admin.landing-pages.index')
+                ->with('error_message', 'The current year page cannot be made inactive. Make another year current first. Nothing was changed.');
+        }
+
         $landingPage->update($request->only(['year', 'title', 'is_active']));
         $this->handleMediaUploads($request, $landingPage);
 
@@ -176,9 +181,47 @@ class LandingPageController extends Controller
         return $relativePath;
     }
 
+    public function makeCurrent(LandingPage $landingPage)
+    {
+        if (!$landingPage->is_active) {
+            return redirect()->route('admin.landing-pages.index')
+                ->with('error_message', 'Make the page active before making it the current year.');
+        }
+
+        $landingPage->makeCurrent();
+
+        return redirect()->route('admin.landing-pages.index')
+            ->with('success_message', $landingPage->year . ' is now the current year.');
+    }
+
     public function destroy(LandingPage $landingPage)
     {
+        if ($landingPage->is_current) {
+            return redirect()->route('admin.landing-pages.index')
+                ->with('error_message', 'The current year page cannot be deleted. Make another year current first.');
+        }
+
+        $directory = 'landing-pages/' . $landingPage->id;
+        $files = array_filter($landingPage->only(['header_logo', 'footer_logo', 'banner_image', 'video', 'video_thumbnail']));
+
+        // Section images this page uploaded itself. Bundled files and other pages' files are left alone.
+        $ownContentFolder = $directory . '/content/';
+        foreach (\App\Support\LandingContent::filePaths($landingPage->content ?? []) as $path) {
+            if (str_starts_with($path, 'uploads/' . $ownContentFolder) && !str_contains($path, '..')) {
+                $files[] = substr($path, strlen('uploads/'));
+            }
+        }
+
         $landingPage->delete();
-        return response()->json(['success' => 'Landing page deleted successfully'], 200);
+
+        $disk = Storage::disk('uploads');
+        $disk->delete(array_values($files));
+
+        // Only remove the folder when nothing else is left in it.
+        if ($disk->directoryExists($directory) && $disk->allFiles($directory) === []) {
+            $disk->deleteDirectory($directory);
+        }
+
+        return redirect()->route('admin.landing-pages.index')->with('success_message', 'Landing page deleted successfully');
     }
 }

@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['components.header', 'components.footer', 'home', 'auth.register', 'auth.login', 'layouts.app'], function ($view) {
             $year = request()->route('year');
             if (!is_numeric($year)) {
-                $year = $view->offsetExists('year') ? $view->offsetGet('year') : 2026;
+                $year = $view->offsetExists('year') ? $view->offsetGet('year') : \App\Models\LandingPage::currentYear();
             }
             $landingPage = \App\Models\LandingPage::where('year', (int) $year)->first();
             if (!$view->offsetExists('landingPage')) {
@@ -60,6 +60,9 @@ class AppServiceProvider extends ServiceProvider
             }
             if (!$view->offsetExists('year')) {
                 $view->with('year', (int) $year);
+            }
+            if (!$view->offsetExists('landingContent')) {
+                $view->with('landingContent', \App\Support\LandingContent::forPage($landingPage, (int) $year));
             }
 
             $settings = $view->offsetExists('settings')

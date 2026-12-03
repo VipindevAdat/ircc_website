@@ -198,7 +198,7 @@ class ExportRegistration implements FromCollection, WithHeadings, WithStyles, Wi
             'Abstract',
             'References',
             'Abstract category',
-            'Abstract topic',
+            'Abstract Type',
             'Abstract review status',
         ];
     }

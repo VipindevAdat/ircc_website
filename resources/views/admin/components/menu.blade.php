@@ -113,7 +113,7 @@
                     <span class="nav-link-icon">
                         <i class="bi bi-window"></i>
                     </span>
-                    <span>Abstract Domain</span>
+                    <span>Abstract Type</span>
                 </a>
             </li>
             <li>

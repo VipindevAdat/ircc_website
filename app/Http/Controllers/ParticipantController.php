@@ -675,9 +675,10 @@ class ParticipantController extends Controller
         // Allow deletion
         $participant->delete();
         $participantCount = optional($user->participants)->where('type','<>',2)->count();
+        $hasTypeZero = Participant::where('registration_id', $user->id)->where('type', 0)->count();
         
         return response()
-            ->json(["success" => "Participant deleted successfully","participantCount"=>$participantCount], 200);
+            ->json(["success" => "Participant deleted successfully","participantCount"=>$participantCount,"hasTypeZero"=>$hasTypeZero], 200);
     }
     public function participants(Datatables $datatables)
     {

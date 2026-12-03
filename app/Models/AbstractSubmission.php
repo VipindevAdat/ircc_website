@@ -178,6 +178,25 @@ class AbstractSubmission extends Model
     }
 
     /**
+     * Whether new abstracts may be created (Admin > Settings > General > Abstract Status).
+     * Existing drafts stay editable when this is off.
+     */
+    public static function submissionsOpen(): bool
+    {
+        return (int) optional(Setting::where('code', 'abstract_status')->first())->value === 1;
+    }
+
+    /**
+     * Whether the registration has at least one participant who can be a student author.
+     */
+    public static function hasStudentParticipant(int $registrationId): bool
+    {
+        return Participant::where('registration_id', $registrationId)
+            ->get()
+            ->contains(fn (Participant $participant) => $participant->isStudent());
+    }
+
+    /**
      * Dashboard sidebar / quick-link label for abstract section.
      */
     public static function dashboardAbstractNavLabel(int $registrationId): string
@@ -185,13 +204,10 @@ class AbstractSubmission extends Model
         $count = static::where('registration_id', $registrationId)->count();
         $hasDraft = static::where('registration_id', $registrationId)->where('status', 0)->exists();
 
-        if ($count === 0) {
-            return 'Add Abstract';
-        }
         if ($hasDraft) {
             return 'Manage Abstracts';
         }
-        if ($count < 2) {
+        if ($count < 2 && static::submissionsOpen()) {
             return 'Add Abstract';
         }
 
@@ -200,17 +216,14 @@ class AbstractSubmission extends Model
 
     /**
      * Whether to show the abstract menu item on the customer dashboard.
+     * Payment does not affect this.
      *
      * Registrations that already have abstract rows (draft or submitted) can always open the section
-     * so drafts can be finished even if the public abstract portal setting is turned off.
-     * New submissions (no rows yet) require the portal to be open, unless the registration is already
-     * fully paid with a completed payment (so checkout → abstract flow works when abstract_status is off).
+     * so drafts can be finished even if the abstract portal setting is turned off.
+     * New submissions (no rows yet) require the portal to be open.
      */
-    public static function dashboardAbstractNavVisible(
-        int $registrationId,
-        bool $abstractPortalOpen,
-        bool $fullyPaidWithCompletedPayment = false
-    ): bool {
+    public static function dashboardAbstractNavVisible(int $registrationId): bool
+    {
         $count = static::where('registration_id', $registrationId)->count();
         $hasDraft = static::where('registration_id', $registrationId)->where('status', 0)->exists();
 
@@ -222,7 +235,21 @@ class AbstractSubmission extends Model
             return true;
         }
 
-        return (bool) $abstractPortalOpen || $fullyPaidWithCompletedPayment;
+        return static::submissionsOpen();
+    }
+
+    /**
+     * Whether the abstract link should be usable: visible, and either there is already an
+     * abstract to open or there is a student participant to author a new one.
+     */
+    public static function canOpenFromDashboard(int $registrationId): bool
+    {
+        if (! static::dashboardAbstractNavVisible($registrationId)) {
+            return false;
+        }
+
+        return static::where('registration_id', $registrationId)->exists()
+            || static::hasStudentParticipant($registrationId);
     }
 
 }

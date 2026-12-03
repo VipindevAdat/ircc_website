@@ -249,25 +249,11 @@
                             </div>
                           
                         </div>
-                        @php
-                            $hasCompletedPayment = \App\Models\Payment::where('registration_id', $user->id)
-                                ->where('payment_status', 3)
-                                ->exists();
-                            // Abstract upload only active when fully paid (amountPayable == 0)
-                            $isFullyPaid = isset($payment_summary) && isset($payment_summary['amountPayable']) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-                            $abstractStatusPd = optional($settings->where('code','abstract_status')->first())->value;
-                            $abstractNavVisiblePd = \App\Models\AbstractSubmission::dashboardAbstractNavVisible(
-                                $user->id,
-                                (bool) $abstractStatusPd,
-                                $hasCompletedPayment && $isFullyPaid
-                            );
-                            $abstractNavLabelPd = \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id);
-                        @endphp
-                        @if($hasCompletedPayment && $isFullyPaid && $abstractNavVisiblePd)
+                        @if(\App\Models\AbstractSubmission::canOpenFromDashboard($user->id))
                             <div class="col-md-12 d-flex justify-content-center align-items-center mt-3 mb-3">
                                 <a href="javascript:void(0);" class="dynamic-link button-round reg_register"
                                     data-url="{{ route('abstract.create') }}"  data-class="link-abstract"
-                                    >{{ $abstractNavLabelPd }}</a>
+                                    >{{ \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id) }}</a>
                             </div>
                         @endif
                     </div>

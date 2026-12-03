@@ -528,25 +528,11 @@
                                             @endif
                                           
                                          </div>
-                                         @php
-                                             $hasCompletedPayment = \App\Models\Payment::where('registration_id', $user->id)
-                                                 ->where('payment_status', 3)
-                                                 ->exists();
-                                             // Abstract upload only active when fully paid (amountPayable == 0)
-                                             $isFullyPaid = isset($payment_summary) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-                                             $abstractStatusPt = optional($settings->where('code','abstract_status')->first())->value;
-                                             $abstractNavVisiblePt = \App\Models\AbstractSubmission::dashboardAbstractNavVisible(
-                                                 $user->id,
-                                                 (bool) $abstractStatusPt,
-                                                 $hasCompletedPayment && $isFullyPaid
-                                             );
-                                             $abstractNavLabelPt = \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id);
-                                         @endphp
-                                         @if($hasCompletedPayment && $isFullyPaid && $abstractNavVisiblePt)
+                                         @if(\App\Models\AbstractSubmission::canOpenFromDashboard($user->id))
                                          <div class="col-md-12 d-flex justify-content-center align-items-center mt-3 mb-3">
                                              <a href="javascript:void(0);" class="dynamic-link button-round reg_register"
                                                  data-url="{{ route('abstract.create') }}"  data-class="link-abstract"
-                                                 >{{ $abstractNavLabelPt }}</a>
+                                                 >{{ \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id) }}</a>
                                          </div>
                                          @endif
 
@@ -1615,7 +1601,7 @@
                                     $('.btn-add').show();
                                 }
                             }
-                        if (response.participantCount == 0) {
+                        if (response.participantCount == 0 || !response.hasTypeZero) {
                             $('.abstract-menu-class').css({
                                 'pointer-events': 'none',
                             });

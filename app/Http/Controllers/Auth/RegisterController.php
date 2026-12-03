@@ -65,10 +65,7 @@ class RegisterController extends Controller
     {
         $settings = Setting::where('status', 1)->get();
         
-        // Simple anti-spam math challenge
-        $captchaA = random_int(1, 9);
-        $captchaB = random_int(1, 9);
-        session(['registration_captcha_answer' => $captchaA + $captchaB]);
+        ['captchaA' => $captchaA, 'captchaB' => $captchaB] = self::newCaptcha();
 
         // Get the source parameter from query string (for pre-populating "how did you hear about us")
         $source = $request->query('source', '');
@@ -89,6 +86,18 @@ class RegisterController extends Controller
         
         return view('auth.register', compact('settings', 'hearAboutUs', 'captchaA', 'captchaB'));
     }
+    /**
+     * Simple anti-spam math challenge. Every page that renders the registration form must call this.
+     */
+    public static function newCaptcha(): array
+    {
+        $captchaA = random_int(1, 9);
+        $captchaB = random_int(1, 9);
+        session(['registration_captcha_answer' => $captchaA + $captchaB]);
+
+        return ['captchaA' => $captchaA, 'captchaB' => $captchaB];
+    }
+
     /**
      * Get a validator for an incoming registration request.
      *
@@ -129,7 +138,8 @@ class RegisterController extends Controller
         if (!is_string($decrypt) || !str_starts_with($decrypt, 'IRCC')) {
             throw new Exception('Invalid registration form code');
         }
-        $yearSuffix = substr($decrypt, 4, 2) ?: date('y');
+        // Two-digit event year, e.g. 2026 gives IRCC26...
+        $yearSuffix = substr((string) \App\Models\LandingPage::currentYear(), -2);
         $lastRegistration = Registration::orderBy('id', 'desc')->first();
         if ($lastRegistration) {
             preg_match('/(\d+)/', $lastRegistration->id, $matches);
@@ -184,88 +194,89 @@ class RegisterController extends Controller
     }
     public function register(Request $request)
     {
-       $this->validator($request->all())->validate();
-       $decrypt=Crypt::decrypt($request->ircc_form);
-       
-       if (true) {
-            if (!$this->validator($request->all())->validate()){
-                return response()->json([
-                        "status" => false,
-                        "errors" =>$this->validator($request->all())->validate() 
-                    ]);
+        $this->validator($request->all())->validate();
+
+        $user = null;
+        try{
+            // Attempt to create registration
+            $user = $this->create($request->all());
+            
+            // Verify registration was actually created
+            if (!$user || !$user->id) {
+                throw new Exception('Registration creation failed - no user ID returned');
             }
             
-            $user = null;
-            try{
-                // Attempt to create registration
-                $user = $this->create($request->all());
-                
-                // Verify registration was actually created
-                if (!$user || !$user->id) {
-                    throw new Exception('Registration creation failed - no user ID returned');
-                }
-                
-                // Verify the registration exists in database
-                $verifyRegistration = Registration::find($user->id);
-                if (!$verifyRegistration) {
-                    throw new Exception('Registration was not saved to database');
-                }
-                
-                \Log::info('Firing Registered event - verification email will be sent', [
-                    'user_id' => $user->id,
-                    'email' => $user->email,
-                    'registration_number' => $user->registration_number ?? null,
-                ]);
+            // Verify the registration exists in database
+            $verifyRegistration = Registration::find($user->id);
+            if (!$verifyRegistration) {
+                throw new Exception('Registration was not saved to database');
+            }
+            
+            \Log::info('Firing Registered event - verification email will be sent', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'registration_number' => $user->registration_number ?? null,
+            ]);
 
+            // A failed verification email must not undo the registration:
+            // the account stays and the user can resend via verification.resend.
+            try {
                 event(new Registered($user));
 
                 \Log::info('Registered event fired - verification email dispatched', [
                     'user_id' => $user->id,
                     'email' => $user->email,
                 ]);
-                
-                // Registration confirmation email will be sent AFTER email verification
-                // See VerificationController::verify()
-                
-                // Registration successful
-                // Call registered hook but always return our own response for consistency
-                $this->registered($request, $user);
-
-                return $request->wantsJson()
-                            ? new JsonResponse(['status' => true, 'message' => 'Registration successful'], 201)
-                            : redirect($this->redirectPath());
-            }
-            catch (Exception $e) {
-                \Log::error('Registration failed', [
-                    'error' => $e->getMessage(),
-                    'file' => $e->getFile(),
-                    'line' => $e->getLine(),
-                    'trace' => $e->getTraceAsString(),
-                    'email' => $request->email ?? 'unknown',
+            } catch (\Throwable $mailException) {
+                \Log::warning('Verification email failed - registration kept', [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                    'error' => $mailException->getMessage(),
                 ]);
-                
-                // If user was partially created, try to clean up
-                if ($user && $user->id) {
-                    try {
-                        Registration::where('id', $user->id)->delete();
-                        Participant::where('registration_id', $user->id)->delete();
-                    } catch (\Exception $cleanupException) {
-                        \Log::error('Failed to cleanup partial registration', [
-                            'error' => $cleanupException->getMessage(),
-                            'registration_id' => $user->id,
-                        ]);
-                    }
-                }
-                
-                // Return error response
-                return $request->wantsJson()
-                    ? response()->json([
-                        'status' => false,
-                        'message' => 'Registration failed. Please try again or contact support.',
-                        'errors' => ['registration' => ['Registration failed. Please try again or contact support.']]
-                    ], 422)
-                    : redirect()->route('register-failure')->with('error', 'Registration failed. Please try again or contact support.');
             }
+            
+            // Registration confirmation email will be sent AFTER email verification
+            // See VerificationController::verify()
+            
+            // Registration successful
+            // Call registered hook but always return our own response for consistency
+            $this->registered($request, $user);
+
+            return $request->wantsJson()
+                        ? new JsonResponse(['status' => true, 'message' => 'Registration successful'], 201)
+                        : redirect($this->redirectPath());
+        }
+        catch (Exception $e) {
+            \Log::error('Registration failed', [
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'email' => $request->email ?? 'unknown',
+            ]);
+            
+            // If user was partially created, try to clean up.
+            // Hard delete: a soft-deleted row would still block the email via unique:registrations.
+            if ($user && $user->id) {
+                try {
+                    Participant::where('registration_id', $user->id)->forceDelete();
+                    Registration::withTrashed()->where('id', $user->id)->forceDelete();
+                } catch (\Exception $cleanupException) {
+                    \Log::error('Failed to cleanup partial registration', [
+                        'error' => $cleanupException->getMessage(),
+                        'registration_id' => $user->id,
+                    ]);
+                }
+            }
+            
+            // Return error response
+            return $request->wantsJson()
+                ? response()->json([
+                    'status' => false,
+                    'message' => 'Registration failed. Please try again or contact support.',
+                    'errors' => ['registration' => ['Registration failed. Please try again or contact support.']]
+                ], 422)
+                : redirect()->route('register-failure')->with('error', 'Registration failed. Please try again or contact support.');
         }
     }
     protected function guard()
@@ -275,7 +286,8 @@ class RegisterController extends Controller
     public function checkEmail(Request $request)
     {
       
-     $valid=Registration::where('email',$request->email)->first();
+     // Include soft-deleted rows to match unique:registrations and the DB unique index
+     $valid=Registration::withTrashed()->where('email',$request->email)->first();
         if($valid){
             return response()->json(array("exists" => true,'errors'=>['email'=>'The email has already been taken.']));
         }else{

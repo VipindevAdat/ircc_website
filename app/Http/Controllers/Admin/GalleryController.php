@@ -32,7 +32,7 @@ class GalleryController extends Controller {
                     </div>';
             })->rawColumns(["image","is_home", "status", "action", "created_at"])->make(true);
         }
-        return view("admin.gallery.list");
+        return view('admin.gallery.list', ['years' => \App\Models\LandingPage::filterYears(Gallery::class)]);
     }
     public function create(\Illuminate\Http\Request $request) {
         $gallery = new Gallery();

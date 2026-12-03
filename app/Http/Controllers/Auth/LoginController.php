@@ -43,6 +43,14 @@ class LoginController extends Controller
     }
 
 
+    /**
+     * The login page also contains the registration form, so it needs the captcha.
+     */
+    public function showLoginForm()
+    {
+        return view('auth.login', RegisterController::newCaptcha());
+    }
+
     protected function guard()
     {
         return Auth::guard('customer');

@@ -43,6 +43,9 @@
             <h6 class="card-title mb-0">Award images</h6>
             <a href="{{ route('admin.award-graphics.create') }}" class="btn btn-info"><i class="bi bi-plus"></i> Add image</a>
         </div>
+        <form method="GET" action="{{ route('admin.award-graphics.index') }}" class="mb-3" style="max-width:220px;">
+            @include('admin.components.year-filter', ['autoSubmit' => true])
+        </form>
         <p class="text-muted small">Order: first image = large left column, second = right column, any further images = full width below (same as the previous static layout).</p>
 
         <div class="table-responsive">
@@ -90,7 +93,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-muted">No images yet. Run database migrations to load the default bundled award images here, or add your own.</td>
+                            <td colspan="6" class="text-muted">{{ request()->filled('year') ? 'No images saved for this year.' : 'No images yet. Run database migrations to load the default bundled award images here, or add your own.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>

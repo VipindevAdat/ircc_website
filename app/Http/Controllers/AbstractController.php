@@ -68,6 +68,36 @@ class AbstractController extends Controller
             ?? $errors->first();
     }
 
+    /**
+     * Every selected student author must be one of this registration's student participants.
+     */
+    private function addStudentAuthorValidation(\Illuminate\Validation\Validator $validator, Request $request): void
+    {
+        $validator->after(function ($validator) use ($request) {
+            $authors = $request->input('student_authors');
+            if (! is_array($authors) || $authors === []) {
+                return;
+            }
+
+            $studentNames = Participant::where('registration_id', Auth::guard('customer')->id())
+                ->get()
+                ->filter(fn (Participant $participant) => $participant->isStudent())
+                ->map(fn (Participant $participant) => trim($participant->first_name.' '.$participant->last_name))
+                ->all();
+
+            foreach ($authors as $author) {
+                if (! is_string($author) || ! in_array(trim($author), $studentNames, true)) {
+                    $validator->errors()->add(
+                        'student_authors',
+                        'Select student authors from your student participants.'
+                    );
+
+                    return;
+                }
+            }
+        });
+    }
+
     public function index()
     {
         //
@@ -79,25 +109,11 @@ class AbstractController extends Controller
     public function create()
     {
         $user = Auth::guard('customer')->user();
-        
-        // Check if user has completed payment before allowing abstract submission
-        $hasCompletedPayment = Payment::where('registration_id', $user->id)
-            ->where('payment_status', 3) // Completed
-            ->exists();
-        
-        // Check if user is fully paid (amountPayable == 0)
-        $payment_summary = $this->user_payments();
-        $isFullyPaid = isset($payment_summary) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-        
-        if (!$hasCompletedPayment || !$isFullyPaid) {
-            if (request()->ajax()) {
-                return response()->json([
-                    'error' => 1,
-                    'message' => 'Please complete your full payment (Amount Payable must be $0) before submitting an abstract.'
-                ], 403);
-            }
-            return redirect()->route('accounts.dashboard')
-                ->with('error', 'Please complete your full payment (Amount Payable must be $0) before submitting an abstract.');
+
+        // With submissions closed, only registrations that already have abstracts may open the page.
+        if (! AbstractSubmission::submissionsOpen()
+            && ! AbstractSubmission::where('registration_id', $user->id)->exists()) {
+            return $this->submissionsClosedResponse(request()->ajax());
         }
 
         $data = $this->dashboardAbstractFormData($user, null);
@@ -107,6 +123,17 @@ class AbstractController extends Controller
         }
 
         return view('dashboard.abstract-form', $data);
+    }
+
+    private function submissionsClosedResponse(bool $wantsJson)
+    {
+        $message = 'Abstract submission is currently closed.';
+
+        if ($wantsJson) {
+            return response()->json(['error' => 1, 'message' => $message], 403);
+        }
+
+        return redirect()->route('accounts.dashboard')->with('error', $message);
     }
 
     private function decodeJsonField($field) {
@@ -157,6 +184,7 @@ class AbstractController extends Controller
             'abstractDomains' => $abstractDomains,
             'abstract' => $abstract,
             'abstracts' => $abstracts,
+            'canAddAbstract' => AbstractSubmission::submissionsOpen() && $abstracts->count() < 2,
             'storedAuthors' => $storedAuthors,
             'selectedDomainId' => $selectedDomainId,
             'payment_summary' => $payment_summary,
@@ -201,7 +229,12 @@ class AbstractController extends Controller
      */
     public function store(Request $request)
 {
+    if (! AbstractSubmission::submissionsOpen()) {
+        return $this->submissionsClosedResponse($request->expectsJson());
+    }
+
     $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+        'category_id' => 'required',
         'abstract_domain' => 'required|string|max:255',
         'abstract_title' => 'required|string|max:255',
         'student_authors' => 'required|array|min:1',
@@ -236,6 +269,7 @@ class AbstractController extends Controller
     });
 
     $this->addAbstractWordLimitValidation($validator, $request);
+    $this->addStudentAuthorValidation($validator, $request);
 
     if ($validator->fails()) {
         if ($request->expectsJson()) {
@@ -253,28 +287,6 @@ class AbstractController extends Controller
 
     if ($validatedData) {
         $user = Auth::guard('customer')->user();
-        
-        // Check if user has completed payment before allowing abstract submission
-        $hasCompletedPayment = Payment::where('registration_id', $user->id)
-            ->where('payment_status', 3) // Completed
-            ->exists();
-        
-        // Check if user is fully paid (amountPayable == 0)
-        $payment_summary = $this->user_payments();
-        $isFullyPaid = isset($payment_summary) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-        
-        if (!$hasCompletedPayment || !$isFullyPaid) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'error' => 1,
-                    'message' => 'Please complete your full payment (Amount Payable must be $0) before submitting an abstract.',
-                ], 403);
-            }
-
-            return redirect()
-                ->route('accounts.dashboard')
-                ->with('error', 'Please complete your full payment (Amount Payable must be $0) before submitting an abstract.');
-        }
 
         // Enforce max 2 abstracts per registration
         $existingCount = AbstractSubmission::where('registration_id', $user->id)->count();
@@ -339,7 +351,7 @@ class AbstractController extends Controller
             'abstract_title'       => $request->abstract_title,
             'student_authors'      => $request->student_authors,
             'additional_authors'   => $additionalAuthors,
-            'correspondent_author' => $request->correspondent_author_name,
+            'correspondent_author' => $request->correspondent_author,
             'abstract_content'     => $abstractBody,
             'references'           => json_encode($referenceArray),
             'reviewer_id'          => $reviewer ? $reviewer->id : null,
@@ -440,6 +452,7 @@ class AbstractController extends Controller
         });
 
         $this->addAbstractWordLimitValidation($validator, $request);
+        $this->addStudentAuthorValidation($validator, $request);
 
         if ($validator->fails()) {
             if ($request->expectsJson()) {
@@ -455,28 +468,6 @@ class AbstractController extends Controller
         $validatedData = $validator->validated();
     if ($validatedData) {
         $user = Auth::guard('customer')->user();
-        
-        // Check if user has completed payment before allowing abstract update
-        $hasCompletedPayment = Payment::where('registration_id', $user->id)
-            ->where('payment_status', 3) // Completed
-            ->exists();
-        
-        // Check if user is fully paid (amountPayable == 0)
-        $payment_summary = $this->user_payments();
-        $isFullyPaid = isset($payment_summary) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-        
-        if (!$hasCompletedPayment || !$isFullyPaid) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'error' => 1,
-                    'message' => 'Please complete your full payment (Amount Payable must be $0) before updating your abstract.',
-                ], 403);
-            }
-
-            return redirect()
-                ->route('accounts.dashboard')
-                ->with('error', 'Please complete your full payment (Amount Payable must be $0) before updating your abstract.');
-        }
 
         $additionalAuthors = is_array($request->additional_authors)
             ? implode(',', $request->additional_authors)
@@ -603,7 +594,11 @@ class AbstractController extends Controller
             return response()->json([
                 'error' => 0,
                 'message' => 'Abstract deleted successfully.',
-                'reload_url' => route('abstract.create'),
+                // Closed and nothing left: the abstract page is no longer reachable, so reload the dashboard.
+                'reload_url' => AbstractSubmission::submissionsOpen()
+                    || AbstractSubmission::where('registration_id', $user->id)->exists()
+                    ? route('abstract.create')
+                    : null,
             ]);
         }
 

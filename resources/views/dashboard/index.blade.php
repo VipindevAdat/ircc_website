@@ -103,19 +103,10 @@
                                     </li>
                                     @php
                                     $paymentStatus=$settings->where('code','payment_status')->first()?$settings->where('code','payment_status')->first()->value:'';
-                                    $abstractStatus=$settings->where('code','abstract_status')->first()?$settings->where('code','abstract_status')->first()->value:'';
                                     $participant_delete_setting = optional($settings->where('code','participant_delete_status')->first())->value;
                                     $participant_delete = $participant_delete ?? ($participant_delete_setting !== null ? (int)$participant_delete_setting : 1);
-                                    // Check if user has at least one completed payment (payment_status = 3)
-                                    $hasCompletedPayment = \App\Models\Payment::where('registration_id', $user->id)
-                                        ->where('payment_status', 3)
-                                        ->exists();
-                                    $isFullyPaidForAbstractNav = isset($payment_summary) && (float) str_replace(',', '', $payment_summary['amountPayable']) == 0;
-                                    $abstractNavVisible = \App\Models\AbstractSubmission::dashboardAbstractNavVisible(
-                                        $user->id,
-                                        (bool) $abstractStatus,
-                                        $hasCompletedPayment && $isFullyPaidForAbstractNav
-                                    );
+                                    $abstractNavVisible = \App\Models\AbstractSubmission::dashboardAbstractNavVisible($user->id);
+                                    $canOpenAbstracts = \App\Models\AbstractSubmission::canOpenFromDashboard($user->id);
                                     $abstractNavLabel = \App\Models\AbstractSubmission::dashboardAbstractNavLabel($user->id);
                                     @endphp
                                     @if($paymentStatus )
@@ -128,23 +119,10 @@
                                         <hr />
                                     </li>
                                     @endif
-                                    @php
-                                        // Abstract upload only active when fully paid (amountPayable == 0)
-                                        $isFullyPaid = $isFullyPaidForAbstractNav;
-                                        // Students may have type 0, type null (legacy), or role 'student'; contains('type',0) misses null.
-                                        $nonDeletedParticipants = $participants->filter(fn ($p) => (int) ($p->type ?? 0) !== 2);
-                                        $hasStudentParticipant = $nonDeletedParticipants->contains(function ($p) {
-                                            if (($p->role ?? '') === 'student') {
-                                                return true;
-                                            }
-                                            $t = $p->type;
-
-                                            return $t === null || (int) $t === 0;
-                                        });
-                                    @endphp
-                                    @if($abstractNavVisible && $hasCompletedPayment && $isFullyPaid)
-                                        <li class="nav-item abstract-menu-class" 
-                                            style="{{ $nonDeletedParticipants->isEmpty() || ! $hasStudentParticipant ? 'pointer-events:none' : '' }}">
+                                    @if($abstractNavVisible)
+                                        {{-- abstract-menu-class lets participants.blade.php toggle the link; not needed once abstracts exist. --}}
+                                        <li class="nav-item {{ $abstracts->isEmpty() ? 'abstract-menu-class' : '' }}"
+                                            style="{{ $canOpenAbstracts ? '' : 'pointer-events:none' }}">
                                             <a href="javascript:void(0);"
                                             class="dynamic-link menu-item link-abstract" data-class="link-abstract"
                                             data-url="{{route('abstract.create')}}">
@@ -414,14 +392,7 @@
                                                 </div>
                                                 @endif --}}
                                         </div>
-                                            @php
-                                                $hasCompletedPayment = \App\Models\Payment::where('registration_id', $user->id)
-                                                    ->where('payment_status', 3)
-                                                    ->exists();
-                                                // Abstract upload only active when fully paid (amountPayable == 0)
-                                                $isFullyPaid = isset($payment_summary) && (float)str_replace(',', '', $payment_summary['amountPayable']) == 0;
-                                            @endphp
-                                            @if($hasCompletedPayment && $isFullyPaid && $abstractNavVisible)
+                                            @if($canOpenAbstracts)
                                             <div class="col-md-12 d-flex justify-content-center align-items-center mt-3 mb-3">
                                                 <a href="javascript:void(0);" class="dynamic-link button-round reg_register"
                                                     data-url="{{ route('abstract.create') }}"  data-class="link-abstract"

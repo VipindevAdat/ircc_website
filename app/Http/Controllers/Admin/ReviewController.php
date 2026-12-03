@@ -46,7 +46,7 @@ class ReviewController extends Controller
             
           }
    
-              return view('admin.reviews.list');
+              return view('admin.reviews.list', ['years' => \App\Models\LandingPage::filterYears(Review::class)]);
     }
 
     /**

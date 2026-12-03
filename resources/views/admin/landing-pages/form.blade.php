@@ -80,6 +80,9 @@
             </div>
 
             <button type="submit" class="btn btn-primary">{{ $landingPage->id ? 'Update' : 'Create' }}</button>
+            @if($landingPage->id && array_key_exists('content', $landingPage->getAttributes()))
+                <a href="{{ route('admin.landing-pages.content.edit', $landingPage->id) }}" class="btn btn-outline-primary">Edit content</a>
+            @endif
             <a href="{{ route('admin.landing-pages.index') }}" class="btn btn-secondary">Cancel</a>
         </form>
     </div>

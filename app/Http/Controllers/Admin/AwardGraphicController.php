@@ -28,6 +28,7 @@ class AwardGraphicController extends Controller
 
         return view('admin.award-graphics.index', [
             'graphics' => $graphics,
+            'years' => \App\Models\LandingPage::filterYears(AwardGraphic::class),
             'bannerTitle' => $settings->get('awards_banner_title'),
             'sectionHeading' => $settings->get('awards_section_heading'),
         ]);

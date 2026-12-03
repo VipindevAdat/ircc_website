@@ -134,6 +134,16 @@
          text-align: left;
       }
 
+      /* Editable About text */
+      .ircc .ircc-body a {
+         color: #F15B43;
+         text-decoration: underline;
+      }
+
+      .ircc .ircc-body ul + h3 {
+         margin-top: 30px;
+      }
+
       /* Apply Research Areas card style to Video section */
       .ircc-video {
          background: #fff;
@@ -883,6 +893,14 @@
    </style>
 @endsection
 @section('content')
+   @php
+      $c = $landingContent;
+      // Fills the {year} and {short_year} placeholders in editable text.
+      $fill = fn (string $value) => \App\Support\LandingContent::fill($value, (int) $year);
+      // "a | b" is shown with the same spacing around the bar as before.
+      $barred = fn (string $value) => implode(' &nbsp;|&nbsp; ', array_map(fn ($part) => e(trim($part)), explode('|', $fill($value))));
+      $hasAny = fn (string ...$values) => implode('', $values) !== '';
+   @endphp
    <main id="content" class="site-main">
       <!-- full width banner image between navbar and hero section -->
       <div class="top-banner-image-wrapper" style="width: 100%; overflow: hidden; background: #000;">
@@ -890,45 +908,52 @@
             style="width: 100%; height: auto; display: block; object-fit: contain;">
       </div>
       <!-- Announcement Banner Section -->
+      @if($hasAny($c['announcement']['heading'], $c['announcement']['highlight']))
       <div class="ircc-announcement-banner" style="background: linear-gradient(135deg, #0d1527 0%, #151e32 50%, #1e2942 100%); border-top: 3px solid #F15B43; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 35px 20px; text-align: center; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);">
          <div class="container">
             <h2 style="color: #ffffff; font-size: clamp(24px, 4vw, 38px); font-weight: 800; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.3; font-family: 'Montserrat', sans-serif;">
-               Thank You for Attending <span style="color: #F15B43;">IRCC {{ $year }}!</span>
+               {{ $fill($c['announcement']['heading']) }} <span style="color: #F15B43;">{{ $fill($c['announcement']['highlight']) }}</span>
             </h2>
-            @if(!empty($nextYearLandingActive))
+            @if(!empty($nextYearLandingActive) && $c['announcement']['next_year_text'] !== '')
             <p style="color: #e2e8f0; font-size: clamp(16px, 2.5vw, 22px); font-weight: 500; margin: 0; letter-spacing: 0.3px; font-family: 'Montserrat', sans-serif;">
-               Stay tuned for more updates on <a href="{{ route('year.landing', $nextYear) }}" style="color: #ff9d00; font-weight: 700; text-decoration: underline;">IRCC {{ $nextYear }}!</a>
+               {{ $fill($c['announcement']['next_year_text']) }} <a href="{{ route('year.landing', $nextYear) }}" style="color: #ff9d00; font-weight: 700; text-decoration: underline;">IRCC {{ $nextYear }}!</a>
             </p>
             @endif
          </div>
       </div>
+      @endif
       <!-- home banner section html start -->
-      <section class="home-banner" style="background-image: url({{ url("front/images/banner.jpg")}}">
+      <section class="home-banner" @if($c['hero']['background'] !== '') style="background-image: url({{ url($c['hero']['background']) }})" @endif>
          <div class="container">
             <div class="row align-items-center">
                <div class="col-lg-7">
                   <div class="banner-content">
 
-                     <h2 class="banner-title">International Research Conference<br>for Children {{ $year }}</h2>
+                     @if($c['hero']['title'] !== '')
+                     <h2 class="banner-title">{!! nl2br(e($fill($c['hero']['title'])), false) !!}</h2>
+                     @endif
                      <!-- <div class="sub-title">DONATE TO CONTRIBUTE</div>
                         <h2 class="banner-title">Let's build the better world together</h2> -->
                      <div class="banner-text">
-                        <p style="margin-bottom:20px;font-size: 25px;"><strong>Venue: </strong>525 Los Coches St, Milpitas,
-                           CA 95035.</p>
+                        @if($c['hero']['venue'] !== '')
+                        <p style="margin-bottom:20px;font-size: 25px;"><strong>Venue: </strong>{{ $fill($c['hero']['venue']) }}</p>
+                        @endif
                         @php
-                           $eventDate = \Carbon\Carbon::parse($year.'-06-06');
-                           $now = \Carbon\Carbon::now();
+                           // The date and time lines are hidden once the conference start date has passed.
+                           $conferenceStart = $c['hero']['countdown_date'];
                         @endphp
-                        @if($eventDate->format('Y-m-d') >= $now->format('Y-m-d'))
-                           <p style="margin-bottom:5px;font-size: 25px;" class="last-date"><span>Conference Date: Saturday &
-                                 Sunday, June 6-7, {{ $year }} (Two-Day Event) </span> <span id="days"
+                        @if($conferenceStart === '' || $conferenceStart >= \Carbon\Carbon::now()->format('Y-m-d'))
+                           @if($c['hero']['date_line'] !== '')
+                           <p style="margin-bottom:5px;font-size: 25px;" class="last-date"><span>{{ $fill($c['hero']['date_line']) }} </span> <span id="days"
                                  class="blink-soft banner-date days-span"
                                  style="font-size:26px;padding-left:10px;font-weight: bold;display:none;color:#ffffff;"></span><span
                                  class="blink-soft days-span"
                                  style="font-size:26px;padding-left:5px;color:#ffffff;font-weight: bold;display:none">Days
                                  Left</span></p>
-                           <p style="margin-bottom:15px;font-size: 25px;" class="last-date"><span>June 6th (Sat): 8:00 AM –
-                                 7:00 PM</span> &nbsp;|&nbsp; <span>June 7th (Sun): 8:30 AM – 5:00 PM</span></p>
+                           @endif
+                           @if($c['hero']['time_line'] !== '')
+                           <p style="margin-bottom:15px;font-size: 25px;" class="last-date"><span>{!! $barred($c['hero']['time_line']) !!}</span></p>
+                           @endif
                         @endif
                         @if(optional($settings->where('code', 'registration_status')->first())->value == 1)
                         @else
@@ -953,7 +978,6 @@
                               <a href="{{route('register')}}" class="button-round">Register Now</a>
                            @endif
                            <!-- <a href="{{route('register.abstract')}}" class="outline-round outline-round-white">Submit Abstract</a> -->
-                        @elseif(optional($settings->where('code', 'abstract_status')->first())->value == 1)
                            <!-- <a href="{{route('register.abstract')}}" class="button-round">Submit Abstract</a> -->
                         @elseif(optional($settings->where('code', 'login_status')->first())->value == 1)
                            <a href="{{route('login')}}" class="button-round">Login</a>
@@ -1062,35 +1086,35 @@
             </div>
 
             <!-- Powered By & Gold Sponsor Section (side by side) -->
+            @if(count($c['sponsors']['cards']))
             <div class="row mt-3" style="margin-top: 15px;">
                <div class="col-lg-10 offset-lg-2">
                   <div style="display: flex; gap: 20px; justify-content: flex-end; align-items: stretch; flex-wrap: wrap;">
-                     <!-- Powered By - Lifology -->
+                     @foreach($c['sponsors']['cards'] as $card)
                      <div
                         style="background: rgba(255,255,255,0.96); border-radius: 12px; padding: 18px 24px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); width: 340px; max-width: 100%; text-align: center; display: flex; flex-direction: column; justify-content: center;">
-                        <h3 style="color: #222; font-size: 22px; font-weight: 600; margin-bottom: 12px;">Powered By</h3>
-                        <a href="https://www.lifology.us" target="_blank" rel="noopener noreferrer"
+                        @if($card['heading'] !== '')
+                        <h3 style="color: {{ $card['style'] === 'gold' ? '#DAA520' : '#222' }}; font-size: 22px; font-weight: 600; margin-bottom: 12px;">{{ $fill($card['heading']) }}</h3>
+                        @endif
+                        @if($card['image'] !== '')
+                        <a @if($card['link'] !== '') href="{{ $card['link'] }}" target="_blank" rel="noopener noreferrer" @endif
                            style="display: flex; justify-content: center; align-items: center; text-decoration: none;">
-                           <img src="{{ asset('front/images/lifology-logo.png') }}" alt="Powered By - Lifology"
+                           <img src="{{ url($card['image']) }}" alt="{{ trim($card['heading'].' - '.$card['name'], ' -') }}"
                               style="max-width: 280px; height: auto;">
                         </a>
-                        <a href="https://www.lifology.us" target="_blank" rel="noopener noreferrer"
-                           style="display: block; margin-top: 8px; color: #F15B43; font-size: 14px; font-weight: 500; text-decoration: none;">www.lifology.us</a>
+                        @elseif($card['name'] !== '')
+                        <p style="color: #222; font-size: 18px; font-weight: 600; margin: 0;">{{ $card['name'] }}</p>
+                        @endif
+                        @if($card['link'] !== '' && $card['link_text'] !== '')
+                        <a href="{{ $card['link'] }}" target="_blank" rel="noopener noreferrer"
+                           style="display: block; margin-top: 8px; color: #F15B43; font-size: 14px; font-weight: 500; text-decoration: none;">{{ $card['link_text'] }}</a>
+                        @endif
                      </div>
-                     <!-- Gold Sponsor - Growing Stars -->
-                     <div
-                        style="background: rgba(255,255,255,0.96); border-radius: 12px; padding: 18px 24px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); width: 340px; max-width: 100%; text-align: center; display: flex; flex-direction: column; justify-content: center;">
-                        <h3 style="color: #DAA520; font-size: 22px; font-weight: 600; margin-bottom: 12px;">Gold Sponsor
-                        </h3>
-                        <a href="https://www.growingstars.com" target="_blank" rel="noopener noreferrer"
-                           style="display: flex; justify-content: center; align-items: center; text-decoration: none;">
-                           <img src="{{ asset('front/images/growing-stars-logo.jpeg') }}"
-                              alt="Gold Sponsor - Growing Stars" style="max-width: 280px; height: auto;">
-                        </a>
-                     </div>
+                     @endforeach
                   </div>
                </div>
             </div>
+            @endif
 
          </div>
          <div class="overlay"></div>
@@ -1111,323 +1135,254 @@
       </style>
       <section class="home-event bg-light-grey" style="padding: 40px 0; position: relative;">
          <div class="container">
+            @php
+               $bundledVideoAllowed = (int) $year === \App\Models\LandingPage::DEFAULT_YEAR
+                  || ($landingPage && !array_key_exists('content', $landingPage->getAttributes()));
+               $mainVideo = optional($landingPage)->video ? url('uploads/' . $landingPage->video)
+                  : ($bundledVideoAllowed ? url('uploads/videos/ircc-all-speakers-full.mp4') : null);
+            @endphp
+            @if($mainVideo)
             <div class="ircc-video text-center mb-4" style="max-width: 100%;">
                <video controls preload="metadata" playsinline
                   @if(optional($landingPage)->video_thumbnail) poster="{{ url('uploads/' . $landingPage->video_thumbnail) }}" @endif
                   style="width: 100%; max-width: 100%; border-radius: 8px; display: block; background: #000;">
-                  <source src="{{ optional($landingPage)->video ? url('uploads/' . $landingPage->video) : url('uploads/videos/ircc-all-speakers-full.mp4') }}" type="video/mp4">
+                  <source src="{{ $mainVideo }}" type="video/mp4">
                   Your browser does not support the video tag.
                </video>
             </div>
+            @endif
+            @if($hasAny($c['about']['heading'], $c['about']['subheading'], $c['about']['body'], $c['about']['note']))
             <div class="ircc">
-               <h2>IRCC: A Global Platform for Young Researchers</h2>
-
-               <h3><strong>Empowering Young Minds on a Global Stage</strong></h3>
-
-               <p>
-                  <strong>IRCC is an international platform that brings together school-level student researchers,
-                     eminent scientists, teachers, parents, administrators, and stakeholders from around the
-                     world.</strong>
-               </p>
-
-               <p>
-                  <strong>The conference will feature keynote sessions, plenaries, and special lectures by internationally
-                     established scientists, along with talks, poster sessions, and presentations by school
-                     students.</strong>
-               </p>
-
-               <h3><strong>Academic Value:</strong></h3>
-
-               <ul>
-                  <li><strong>Category-wise Best Presentation and Poster Awards <a href="{{route('awards')}}"
-                           style="color: #F15B43; text-decoration: underline;">(View Awards)</a></strong></li>
-                  <li><strong>Abstract Publication in Official Proceedings</strong></li>
-                  <li><strong>Expert Judges from Stanford, MIT & Harvard</strong></li>
-                  <li><strong>Authentic Research Presentation Experience</strong></li>
-                  <li><strong>International Certificate of Participation</strong></li>
-                  <li><strong>STEM and non-STEM Leadership Platform</strong></li>
-               </ul>
-
-               <h3 style="margin-top: 30px;"><strong>College Impact Advantage:</strong></h3>
-
-               <ul>
-                  <li><strong>International Research Presentation Experience</strong></li>
-                  <li><strong>Interact with Nobel Laureates & top Scientists</strong></li>
-                  <li><strong>Global Academic Networking</strong></li>
-                  <li><strong>Distinctive Edge in University Admissions</strong></li>
-               </ul>
-
+               @if($c['about']['heading'] !== '')
+               <h2>{{ $fill($c['about']['heading']) }}</h2>
+               @endif
+               @if($c['about']['subheading'] !== '')
+               <h3><strong>{{ $fill($c['about']['subheading']) }}</strong></h3>
+               @endif
+               @if($c['about']['body'] !== '')
+               {{-- Cleaned when saved: see LandingContent::cleanHtml() --}}
+               <div class="ircc-body">{!! $fill($c['about']['body']) !!}</div>
+               @endif
+               @if($c['about']['note'] !== '')
                <p style="margin-top: 20px; font-weight: 500; color: #F15B43;">
-                  <strong>Note: Submitting a paper is not necessary to attend the conference.</strong>
+                  <strong>{{ $fill($c['about']['note']) }}</strong>
                </p>
+               @endif
             </div>
+            @endif
 
             <!-- Event Sponsor: Bay Area Champions (Uses free space on the right) -->
+            @if($hasAny($c['sponsors']['event_logo'], $c['sponsors']['event_title'], $c['sponsors']['event_tagline']))
             <div class="bay-area-sponsor"
                style="position: absolute; top: 120px; right: 15px; text-align: center; width: 280px;">
                <div style="display: inline-block; text-align: center;">
-                  <img src="{{ url('front/images/bayareachampions%20.jpeg') }}" alt="Bay Area Champions Logo"
+                  @if($c['sponsors']['event_logo'] !== '')
+                  <img src="{{ url($c['sponsors']['event_logo']) }}" alt="{{ $fill($c['sponsors']['event_title']) }}"
                      style="max-width: 200px; height: auto; margin-bottom: 10px;">
+                  @endif
+                  @if($c['sponsors']['event_title'] !== '')
                   <p style="margin-bottom: 10px; font-weight: 600; color: #333; font-size: 16px;">
-                     Bay Area Champions - Event Sponsor
+                     {{ $fill($c['sponsors']['event_title']) }}
                   </p>
+                  @endif
+                  @if($c['sponsors']['event_tagline'] !== '')
                   <p style="margin-top: 10px; font-weight: 600; color: #333; font-size: 16px;">
-                     Nurturing Minds. Creating Champions
+                     {{ $fill($c['sponsors']['event_tagline']) }}
                   </p>
+                  @endif
                </div>
             </div>
+            @endif
 
             <!-- Video and Research Areas Section - Side by Side -->
+            @php
+               $research = $c['research'];
+               $hasSecondVideo = $hasAny($research['video_mp4'], $research['video_webm']);
+               $hasAreas = $research['intro'] !== '' || count($research['areas']) > 0;
+            @endphp
+            @if($hasSecondVideo || $hasAreas)
             <div class="container mt-4 mb-4">
                <div class="row align-items-center">
+                  @if($hasSecondVideo)
                   <!-- Video Section - Left Side -->
-                  <div class="col-lg-8">
+                  <div class="{{ $hasAreas ? 'col-lg-8' : 'col-12' }}">
                      <div class="ircc-video text-center"
                         style="display: flex; align-items: center; justify-content: center; height: 100%; min-height: 580px;">
                         <video controls
                            style="width: 100%; max-width: 100%; border-radius: 8px; height: 100%; min-height: 530px; object-fit: cover;">
-                           <source src="{{ url('uploads/videos/ircc-video.mp4') }}" type="video/mp4">
-                           <source src="{{ url('uploads/videos/ircc-video.webm') }}" type="video/webm">
+                           @if($research['video_mp4'] !== '')
+                           <source src="{{ url($research['video_mp4']) }}" type="video/mp4">
+                           @endif
+                           @if($research['video_webm'] !== '')
+                           <source src="{{ url($research['video_webm']) }}" type="video/webm">
+                           @endif
                            Your browser does not support the video tag.
                         </video>
                      </div>
                   </div>
+                  @endif
 
+                  @if($hasAreas)
                   <!-- Research Domains Section - Right Side -->
-                  <div class="col-lg-4">
+                  <div class="{{ $hasSecondVideo ? 'col-lg-4' : 'col-12' }}">
                      <div class="research-domains-section"
                         style="display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 400px;">
+                        @if($research['label'] !== '')
                         <div class="section-head text-center" style="margin-bottom: 0px;">
-                           <div class="sub-title">RESEARCH AREAS</div>
+                           <div class="sub-title">{{ $fill($research['label']) }}</div>
                         </div>
+                        @endif
                         <div class="dates-table" style="max-width: 100%; margin: 0px auto;">
                            <table>
+                              @if($research['intro'] !== '')
                               <tr>
                                  <td colspan="2"
                                     style="padding: 6px 5px; font-size: 13px; color: #666; text-align: left; border-bottom: 1px solid #e0e0e0; margin-bottom: 6px;">
-                                    IRCC welcomes research abstracts across diverse domains, offering a comprehensive
-                                    platform for young researchers to explore and present their work. Participants can also
-                                    transform their school or science fair project into a research paper and present their
-                                    innovation.
+                                    {{ $fill($research['intro']) }}
                                  </td>
                               </tr>
+                              @endif
+                              @foreach($research['areas'] as $researchArea)
                               <tr>
                                  <td style="padding: 2px 5px; font-size: 16px;"><span class="label"
-                                       style="font-size: 15px;">Environment and Earth Science</span> <span class="date"
-                                       style="font-size: 15px;">(EES)</span></td>
+                                       style="font-size: 15px;">{{ $researchArea['name'] }}</span> @if($researchArea['code'] !== '')<span class="date"
+                                       style="font-size: 15px;">({{ $researchArea['code'] }})</span>@endif</td>
                               </tr>
-                              <tr>
-                                 <td style="padding: 2px 5px; font-size: 16px;"><span class="label"
-                                       style="font-size: 15px;">Engineering and Technology</span> <span class="date"
-                                       style="font-size: 15px;">(ET)</span></td>
-                              </tr>
-                              <tr>
-                                 <td style="padding: 2px 5px; font-size: 16px;"><span class="label"
-                                       style="font-size: 15px;">Life and Basic Science</span> <span class="date"
-                                       style="font-size: 15px;">(LBS)</span></td>
-                              </tr>
-                              <tr>
-                                 <td style="padding: 2px 5px; font-size: 16px;"><span class="label"
-                                       style="font-size: 15px;">Social Science</span> <span class="date"
-                                       style="font-size: 15px;">(SS)</span></td>
-                              </tr>
-                              <tr>
-                                 <td style="padding: 2px 5px; font-size: 16px;"><span class="label"
-                                       style="font-size: 15px;">Cultural Innovation</span> <span class="date"
-                                       style="font-size: 15px;">(CI)</span></td>
-                              </tr>
+                              @endforeach
+                              @if($research['button_text'] !== '')
                               <tr>
                                  <td
                                     style="padding: 10px 5px; font-size: 16px; text-align: center; border-top: 1px solid #e0e0e0; margin-top: 6px;">
                                     <a href="{{ route('guidelines') }}"
                                        style="color: #F15B43; font-weight: 700; text-decoration: none; font-size: 18px; display: inline-block; padding: 8px 15px; transition: all 0.3s ease;">
-                                       <i class="fas fa-file-alt" style="margin-right: 8px;"></i>View Guidelines
+                                       <i class="fas fa-file-alt" style="margin-right: 8px;"></i>{{ $research['button_text'] }}
                                     </a>
                                  </td>
                               </tr>
+                              @endif
                            </table>
                         </div>
                      </div>
                   </div>
+                  @endif
                </div>
             </div>
+            @endif
 
             <!-- Conference Highlights Section -->
+            @php
+               $highlights = $c['highlights'];
+               $cardIcons = [
+                  'trophy' => ['fa-trophy', '#FFD700'],
+                  'chart' => ['fa-chart-bar', '#F15B43'],
+                  'shield' => ['fa-shield-alt', '#F15B43'],
+               ];
+               $cardRows = array_chunk($highlights['cards'], 2);
+            @endphp
+            @if(count($highlights['stats']) || count($highlights['cards']))
             <div class="container mt-5 mb-5">
+               @if($highlights['heading'] !== '')
                <div class="section-head text-center">
-                  <h2 class="section-title" style="margin-bottom: 40px;">Conference Highlights</h2>
+                  <h2 class="section-title" style="margin-bottom: 40px;">{{ $fill($highlights['heading']) }}</h2>
                </div>
+               @endif
 
+               @if(count($highlights['stats']))
                <!-- Statistics Cards -->
                <div class="row mb-5">
+                  @foreach($highlights['stats'] as $stat)
                   <div class="col-lg-3 col-md-6 col-sm-6 mb-4">
                      <div class="highlight-stat-card"
                         style="background: #fff; border-radius: 12px; padding: 30px 25px; text-align: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
-                        <div style="font-size: 48px; font-weight: bold; color: #F15B43; margin-bottom: 10px;">400+</div>
-                        <div style="font-size: 16px; color: #333; font-weight: 600;">Student Researchers</div>
+                        <div style="font-size: 48px; font-weight: bold; color: #F15B43; margin-bottom: 10px;">{{ $stat['value'] }}</div>
+                        <div style="font-size: 16px; color: #333; font-weight: 600;">{{ $stat['label'] }}</div>
                      </div>
                   </div>
-                  <div class="col-lg-3 col-md-6 col-sm-6 mb-4">
-                     <div class="highlight-stat-card"
-                        style="background: #fff; border-radius: 12px; padding: 30px 25px; text-align: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
-                        <div style="font-size: 48px; font-weight: bold; color: #F15B43; margin-bottom: 10px;">10+</div>
-                        <div style="font-size: 16px; color: #333; font-weight: 600;">Distinguished Speakers</div>
-                     </div>
-                  </div>
-                  <div class="col-lg-3 col-md-6 col-sm-6 mb-4">
-                     <div class="highlight-stat-card"
-                        style="background: #fff; border-radius: 12px; padding: 30px 25px; text-align: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
-                        <div style="font-size: 48px; font-weight: bold; color: #F15B43; margin-bottom: 10px;">15+</div>
-                        <div style="font-size: 16px; color: #333; font-weight: 600;">Scientists & Experts</div>
-                     </div>
-                  </div>
-                  <div class="col-lg-3 col-md-6 col-sm-6 mb-4">
-                     <div class="highlight-stat-card"
-                        style="background: #fff; border-radius: 12px; padding: 30px 25px; text-align: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
-                        <div style="font-size: 48px; font-weight: bold; color: #F15B43; margin-bottom: 10px;">100+</div>
-                        <div style="font-size: 16px; color: #333; font-weight: 600;">Educators & Parents</div>
-                     </div>
-                  </div>
+                  @endforeach
                </div>
+               @endif
 
                <!-- Highlight Content Cards -->
-               <div class="row mb-4">
+               @foreach($cardRows as $cardRow)
+               <div class="row {{ $loop->last ? '' : 'mb-4' }}">
+                  @foreach($cardRow as $highlight)
                   <div class="col-lg-6 mb-4">
                      <div class="highlight-content-card"
                         style="background: #fff; border-radius: 12px; padding: 30px 25px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
+                        @if(isset($cardIcons[$highlight['icon']]))
                         <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                           <i class="fas fa-trophy" style="font-size: 24px; color: #FFD700; margin-right: 12px;"></i>
-                           <h4 style="color: #F15B43; font-weight: 600; margin: 0; font-size: 20px;">Nobel Laureate Keynote
-                           </h4>
+                           <i class="fas {{ $cardIcons[$highlight['icon']][0] }}" style="font-size: 24px; color: {{ $cardIcons[$highlight['icon']][1] }}; margin-right: 12px;"></i>
+                           <h4 style="color: #F15B43; font-weight: 600; margin: 0; font-size: 20px;">{{ $fill($highlight['title']) }}</h4>
                         </div>
-                        <p style="color: #666; font-size: 15px; line-height: 1.6; margin: 0;">
-                           Students will be inspired by a prestigious keynote address from a Nobel Laureate, alongside
-                           lectures by renowned scientists from diverse STEM and non-STEM disciplines.
-                        </p>
-                     </div>
-                  </div>
-                  <div class="col-lg-6 mb-4">
-                     <div class="highlight-content-card"
-                        style="background: #fff; border-radius: 12px; padding: 30px 25px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
-                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                           <i class="fas fa-chart-bar" style="font-size: 24px; color: #F15B43; margin-right: 12px;"></i>
-                           <h4 style="color: #F15B43; font-weight: 600; margin: 0; font-size: 20px;">Student Presentations
-                           </h4>
-                        </div>
-                        <p style="color: #666; font-size: 15px; line-height: 1.6; margin: 0;">
-                           Featuring 50+ platform presentations and 100+ student presentations, where young researchers
-                           showcase their original work and innovative ideas.
-                        </p>
-                     </div>
-                  </div>
-               </div>
-
-               <!-- Additional Highlight Cards -->
-               <div class="row">
-                  <div class="col-lg-6 mb-4">
-                     <div class="highlight-content-card"
-                        style="background: #fff; border-radius: 12px; padding: 30px 25px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
-                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                           <i class="fas fa-shield-alt" style="font-size: 24px; color: #F15B43; margin-right: 12px;"></i>
-                           <h4 style="color: #F15B43; font-weight: 600; margin: 0; font-size: 20px;">Safe & Supportive
-                              Environment</h4>
-                        </div>
-                        <p style="color: #666; font-size: 15px; line-height: 1.6; margin: 0;">
-                           Carefully structured to be safe, supportive, and intellectually stimulating, empowering children
-                           to be competent on an international stage.
-                        </p>
-                     </div>
-                  </div>
-                  <div class="col-lg-6 mb-4">
-                     <div class="highlight-content-card"
-                        style="background: #fff; border-radius: 12px; padding: 30px 25px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); border-top: 4px solid #F15B43; height: 100%;">
+                        @elseif($highlight['title'] !== '')
                         <p
                            style="color: #F15B43; font-size: 18px; font-weight: 600; margin-bottom: 12px; line-height: 1.5;">
-                           Students are not only participants but contributors
+                           {{ $fill($highlight['title']) }}
                         </p>
+                        @endif
                         <p style="color: #666; font-size: 15px; line-height: 1.6; margin: 0;">
-                           IRCC celebrates their role as active knowledge creators, fostering the next generation of
-                           researchers and innovators in a nurturing, world-class environment.
+                           {{ $fill($highlight['text']) }}
                         </p>
                      </div>
                   </div>
+                  @endforeach
                </div>
+               @endforeach
             </div>
+            @endif
       </section>
 
+      @php
+         $involved = $c['involved'];
+         $hasDatesColumn = count($involved['dates']) > 0 || $involved['image'] !== '';
+         $hasArticle = $involved['body'] !== '';
+      @endphp
+      @if($hasDatesColumn || $hasArticle)
+      @if($involved['heading'] !== '')
       <div class="section-head text-center">
-         <h2 class="section-title">Get Involved Now</h2>
+         <h2 class="section-title">{{ $fill($involved['heading']) }}</h2>
       </div>
+      @endif
       <div class="container">
          <div class="event-inner">
             <div class="row align-items-start">
-               <div class="col-lg-5">
+               @if($hasDatesColumn)
+               <div class="{{ $hasArticle ? 'col-lg-5' : 'col-12' }}">
+                  @if(count($involved['dates']))
                   <!-- Dates To Remember Table -->
                   <div class="dates-table">
-                     <h3>Dates To Remember</h3>
+                     <h3>{{ $fill($involved['dates_heading']) }}</h3>
                      <table>
+                        @foreach($involved['dates'] as $item)
                         <tr>
-                           <td><span class="label">Registration opens on</span> <span class="date">February 7th,
-                                 {{ $year }}</span></td>
+                           <td><span class="label">{{ $fill($item['label']) }}</span> <span class="date">@if($item['old_date'] !== '')<del>{{ $fill($item['old_date']) }}</del> &nbsp;&rarr;&nbsp; <strong>{{ $fill($item['date']) }}</strong>@else{{ $fill($item['date']) }}@endif</span>@if($item['note'] !== '')<br>
+                              <span class="date">{!! $barred($item['note']) !!}</span>@endif</td>
                         </tr>
-                        <tr>
-                           <td><span class="label">Early bird registration deadline</span> <span class="date">March 31st,
-                                 {{ $year }}</span></td>
-                        </tr>
-                        <tr>
-                           <td>
-                              <span class="label">Abstract submission deadline</span>
-                              <span class="date">
-                                 <del>April 15th, {{ $year }}</del>
-                                 &nbsp;&rarr;&nbsp;
-                                 <strong>April 30th, {{ $year }}</strong>
-                              </span>
-                           </td>
-                        </tr>
-                        <tr>
-                           <td><span class="label">Regular registration starts on</span> <span class="date">April 1st,
-                                 {{ $year }}</span></td>
-                        </tr>
-                        <tr>
-                           <td><span class="label">Conference date</span> <span class="date">Saturday & Sunday, June 6-7,
-                                 {{ $year }} (Two-Day Event)</span><br>
-                              <span class="date">June 6th (Sat): 8:00 AM – 7:00 PM &nbsp;|&nbsp; June 7th (Sun): 8:30 AM –
-                                 5:00 PM</span>
-                           </td>
-                        </tr>
+                        @endforeach
                      </table>
                   </div>
+                  @endif
+                  @if($involved['image'] !== '')
                   <div class="home-about-left">
                      <div class="home-about-image">
-                        <img src="{{url("front/images/unbound-img3.png")}}" alt="">
+                        <img src="{{ url($involved['image']) }}" alt="">
                      </div>
                   </div>
+                  @endif
                </div>
-               <div class="col-lg-7">
+               @endif
+               @if($hasArticle)
+               <div class="{{ $hasDatesColumn ? 'col-lg-7' : 'col-12' }}">
                   <article class="event-item" style="display: flex; align-items: center; height: 100%;">
-                     <div class="">
-                        <p>The International Research Conference for Children {{ $year }} (IRCC'{{ substr($year, -2) }}), organized by <b>MANCA,
-                              STEM4Girls, and the Global Young Researchers' Academy</b> (GYRA), will take place as a
-                           <b>two-day event on Saturday & Sunday, June 6-7, {{ $year }}, at the India Community Center (ICC),
-                              Milpitas, California.</b>
-                        <p>This event invites students from elementary to high school around the globe to participate.</p>
-                        <p>The conference will feature keynotes, plenary talks, and lectures by internationally established
-                           scientists, as well as talks, poster sessions, and presentations by school students.</p>
-                        <p>IRCC emphasizes inclusivity, welcoming students with disabilities to present their research
-                           papers. Their participation adds immense value to the conference, as their perseverance and
-                           dedication highlight the boundless potential of every individual.</p>
-                        <p>Students and teachers are encouraged to collaborate in moderating sessions alongside scientists,
-                           fostering a supportive international community of young researchers.</p>
-                        <p>IRCC serves as an international platform, bringing together student researchers and renowned
-                           scientists to share their research and provides a unique opportunity of interaction between the
-                           scientists of today and tomorrow.</p>
-                        <p> <b>We welcome you all to this celebration of barrier-free research!</b></p>
-                     </div>
+                     {{-- Cleaned when saved: see LandingContent::cleanHtml() --}}
+                     <div class="">{!! $fill($involved['body']) !!}</div>
                   </article>
                </div>
+               @endif
             </div>
          </div>
       </div>
+      @endif
       </section>
 
 
@@ -1536,67 +1491,38 @@
 
 
 
+      @if(count($c['partners']['items']))
       <section class="home-event bg-light-grey associates">
          <div class="container">
             <div class="section-head text-center">
-               <div class="sub-title">Who we are</div>
-               <h2 class="section-title">In Association With</h2>
+               <div class="sub-title">{{ $fill($c['partners']['label']) }}</div>
+               <h2 class="section-title">{{ $fill($c['partners']['heading']) }}</h2>
             </div>
             <div class="donate-inner">
                <div class="row">
+                  @foreach($c['partners']['items'] as $partner)
                   <div class="col-sm-6 col-lg-4">
-                     <article class="donate-content primary-bg text-center">
-                        <a href="https://thinkgyra.org/" target="_blank">
+                     <article class="donate-content {{ ['primary' => 'primary-bg', 'photo' => 'bg-transparent-img', 'secondary' => 'secondary-bg'][$partner['style']] ?? 'primary-bg' }} text-center"
+                        @if($partner['style'] === 'photo' && $partner['background'] !== '') style="background-image: url({{ url($partner['background']) }});" @endif>
+                        @if($partner['image'] !== '')
+                        <a @if($partner['link'] !== '') href="{{ $partner['link'] }}" target="_blank" rel="noopener noreferrer" @endif>
                            <div class="image-section p-5 pb-4">
-                              <img href="https://thinkgyra.org/" src="{{url('front/images/logo-gyra-inverse.png')}}"
-                                 alt="">
+                              <img src="{{ url($partner['image']) }}" alt="{{ $partner['name'] }}">
                            </div>
                         </a>
+                        @endif
                         <div class="content-section p-5 pt-2">
-                           <h3 class="mt-3 mb-4">GYRA</h3>
-                           <p>Global Young Researchers' Academy (GYRA) is an international non-profit organization (based
-                              on Oregon, United States of America)</p>
+                           <h3 class="mt-3 mb-4">{{ $fill($partner['name']) }}</h3>
+                           <p>{{ $fill($partner['text']) }}</p>
                         </div>
                      </article>
                   </div>
-                  <div class="col-sm-6 col-lg-4">
-                     <article class="donate-content bg-transparent-img text-center"
-                        style="background-image: url(front/images/unbound-img2.jpg);">
-                        <a href="https://www.mancaonline.org/" target="_blank">
-                           <div class="image-section p-5 pb-4">
-                              <img href="https://www.mancaonline.org/" src="{{url('front/images/manca_no_bg.png')}}"
-                                 alt="">
-                           </div>
-                        </a>
-                        <div class="content-section p-5 pt-2">
-                           <h3 class="mt-3 mb-4">MANCA</h3>
-                           <p>MANCA is a non-profit organization envisions itself as a leading social and cultural
-                              organization for the Malayalee community of Northern California.</p>
-                           <p></p>
-                        </div>
-                     </article>
-                  </div>
-                  <div class="col-sm-6 col-lg-4">
-                     <article class="donate-content secondary-bg text-center">
-                        <a href="https://stem4girls.org" target="_blank" rel="noopener noreferrer">
-                           <div class="image-section p-5 pb-4">
-                              <img src="{{url('front/images/logo-stem4girls.png')}}" alt="STEM4Girls">
-                           </div>
-                        </a>
-                        <div class="content-section p-5 pt-2">
-                           <h3 class="mt-3 mb-4">STEM4Girls</h3>
-                           <p>STEM4Girls is a non-profit organization aiming to encourage the pursuit of Science,
-                              Technology, Engineering, and Math, collectively termed STEM fields.</p>
-                        </div>
-                     </article>
-
-
-                  </div>
-
+                  @endforeach
                </div>
             </div>
          </div>
       </section>
+      @endif
       @if($reviews->count())
          <section class="home-testimonial" style="background-image: url(front/images/review.png);">
             <div class="container">
@@ -1623,12 +1549,9 @@
                      </div>
                   </div>
                   <div class="col-lg-6">
-                     <div class="sub-title">OUR TESTIMONIALS</div>
-                     <h2 class="section-title">What our happy participants say !!</h2>
-                     <p>Our participants' experiences speak for themselves. From overcoming challenges to achieving personal
-                        and professional growth, their stories highlight the transformative power of our program. Each
-                        testimonial reflects the positive impact we’ve had on their journey and how our support helped them
-                        reach their goals</p>
+                     <div class="sub-title">{{ $fill($c['testimonials']['label']) }}</div>
+                     <h2 class="section-title">{{ $fill($c['testimonials']['heading']) }}</h2>
+                     <p>{{ $fill($c['testimonials']['text']) }}</p>
                      <a href="{{route('reviews')}}" class="outline-round outline-round-white">More Reviews</a>
                   </div>
                </div>
@@ -1779,20 +1702,24 @@
             </div>
       </section>
 
-      <section class="callback-inner-page" style="background-image: url(front/images/unbound-img23.jpg);">
+      @if($hasAny($c['closing']['heading'], $c['closing']['button_text']))
+      <section class="callback-inner-page" @if($c['closing']['background'] !== '') style="background-image: url({{ url($c['closing']['background']) }});" @endif>
          <div class="container">
             <div class="callback-content text-center">
 
-               <h2 class="section-title">International Research Conference for Children (IRCC)</h2>
+               <h2 class="section-title">{{ $fill($c['closing']['heading']) }}</h2>
 
+               @if($c['closing']['button_text'] !== '')
                <div class="button-wrap">
-                  <a class="button-round" href="{{route('abstract-book')}}">View Abstract</a>
+                  <a class="button-round" href="{{route('abstract-book')}}">{{ $c['closing']['button_text'] }}</a>
                </div>
+               @endif
 
             </div>
          </div>
          <div class="overlay"></div>
       </section>
+      @endif
 
 
 
@@ -1820,8 +1747,11 @@
 @section('script')
    <script>
       function makeTimer() {
-         // Countdown to conference date: June 6th, {{ $year }}
-         var endDate = '6 June {{ $year }} 00:00:00 GMT+01:00';
+         // Countdown to the conference start date set on the landing page
+         var endDate = '{{ $landingContent['hero']['countdown_date'] !== '' ? \Carbon\Carbon::parse($landingContent['hero']['countdown_date'])->format('j F Y') . ' 00:00:00 GMT+01:00' : '' }}';
+         if (!endDate) {
+            return;
+         }
 
          console.log(endDate);
          var endTime = new Date(endDate);

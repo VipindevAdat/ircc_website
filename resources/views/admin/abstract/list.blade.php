@@ -95,7 +95,7 @@
                       <th>View Abstract</th>
                       <th>Review Status</th>
                       <th>Category</th>
-                      <th>Abstract Domain</th>
+                      <th>Abstract Type</th>
                       <th>Reviewer</th>
                       <th>Score</th>
                       <th>Media Download</th>

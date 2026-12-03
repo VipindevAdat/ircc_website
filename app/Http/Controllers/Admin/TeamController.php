@@ -34,7 +34,7 @@ class TeamController extends Controller {
                         </div>';
             })->rawColumns(['action', 'category','is_home', 'status'])->make(true);
         }
-        return view('admin.team.list');
+        return view('admin.team.list', ['years' => \App\Models\LandingPage::filterYears(Team::class)]);
     }
 
     public function create(\Illuminate\Http\Request $request) {
