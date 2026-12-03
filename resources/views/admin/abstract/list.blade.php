@@ -70,8 +70,29 @@
                                         <option value="100">100</option>
                                     </select>
                                 </div>
+                                </div>
 
+                                <div class="row g-3">
+                                <div class="col-md-12">
+                                    <select class="form-select abstract-list-filter" id="filterSubmissionType" aria-label="Filter by submission type">
+                                        <option value="">All submission types</option>
+                                        @foreach(\App\Support\AbstractSubmissionType::TYPES as $typeKey => $typeLabel)
+                                            <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                                        @endforeach
+                                        <option value="none">Not set (older abstracts)</option>
+                                    </select>
+                                </div>
+                                </div>
 
+                                <div class="row g-3">
+                                <div class="col-md-12">
+                                    <select class="form-select abstract-list-filter" id="filterPosterOptIn" aria-label="Filter by poster opt-in">
+                                        <option value="">Poster opt-in: all</option>
+                                        <option value="1">Poster opt-in: Yes</option>
+                                        <option value="0">Poster opt-in: No</option>
+                                        <option value="none">Poster opt-in: not answered</option>
+                                    </select>
+                                </div>
                                 </div>
 
                         </div>
@@ -94,8 +115,10 @@
                       <th>Student Authors</th>
                       <th>View Abstract</th>
                       <th>Review Status</th>
-                      <th>Category</th>
-                      <th>Abstract Type</th>
+                      <th>Grade Category</th>
+                      <th>Research Domain</th>
+                      <th>Submission Type</th>
+                      <th>Poster Opt-in</th>
                       <th>Reviewer</th>
                       <th>Score</th>
                       <th>Media Download</th>
@@ -236,7 +259,8 @@
                 ajax: {
                     url: '{{ route('admin.abstract.index') }}',
                     data: function(d) {
-
+                        d.filter_submission_type = $('#filterSubmissionType').val();
+                        d.filter_poster_opt_in = $('#filterPosterOptIn').val();
                     }
                 },
 
@@ -285,6 +309,15 @@
                         name: 'abstract_domain'
                     },
                     {
+                        data: 'submission_type',
+                        name: 'submission_type'
+                    },
+                    {
+                        data: 'poster_opt_in',
+                        name: 'poster_opt_in',
+                        searchable: false
+                    },
+                    {
                         data: 'reviewer',
                         name: 'reviewer'
                     },
@@ -316,6 +349,9 @@
             });
             $('#pageLength').on('change', function() {
                 $abstractTable.page.len($(this).val()).draw();
+            });
+            $('.abstract-list-filter').on('change', function() {
+                $abstractTable.draw();
             });
             $('#pageLength').val($abstractTable.page.len());
 

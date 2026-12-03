@@ -6,6 +6,7 @@ use App\Models\AbstractReviewer;
 use App\Models\Registration;
 use App\Models\Reviewer;
 use App\Models\ReviewStatus;
+use App\Support\AbstractSubmissionType;
 use Yajra\Datatables\Datatables;
 use App\Http\Controllers\Controller;
 use App\Models\AccompanyPerson;
@@ -35,6 +36,20 @@ class AbstractController extends Controller
 
         $abstract_details = AbstractSubmission::whereHas('registration')->with('registration','category')->where('status',1)->orderBy('id','DESC')->select('abstracts.*');
 
+        $submissionTypeFilter = (string) $request->input('filter_submission_type', '');
+        if ($submissionTypeFilter === 'none') {
+            $abstract_details->whereNull('abstracts.submission_type');
+        } elseif (in_array($submissionTypeFilter, AbstractSubmissionType::keys(), true)) {
+            $abstract_details->where('abstracts.submission_type', $submissionTypeFilter);
+        }
+
+        $posterFilter = (string) $request->input('filter_poster_opt_in', '');
+        if ($posterFilter === 'none') {
+            $abstract_details->whereNull('abstracts.poster_opt_in');
+        } elseif ($posterFilter === '0' || $posterFilter === '1') {
+            $abstract_details->where('abstracts.poster_opt_in', (int) $posterFilter);
+        }
+
         $enabledReviewers = Reviewer::where('status', 1)->get();
 
 
@@ -63,6 +78,12 @@ class AbstractController extends Controller
             })
             ->addColumn('abstract_domain', function ($row) {
                 return $row->abstractDomain->domain ?? 'Unknown';
+            })
+            ->editColumn('submission_type', function (AbstractSubmission $abstract) {
+                return $abstract->submission_type_label ?? '-';
+            })
+            ->editColumn('poster_opt_in', function (AbstractSubmission $abstract) {
+                return $abstract->poster_opt_in_label ?? '-';
             })
             ->addColumn('review_status', function ($row) {
                 $reviewer = $row->abstractReviewer()->first();
@@ -236,6 +257,8 @@ class AbstractController extends Controller
             'institute_name' => $registration->institution_name ?? 'Unknown Institution',
             'correspondent_author' => $abstract->correspondent_author ?? 'No corresponding author specified.',
             'reviews' => $reviews,
+            'abstract' => $abstract,
+            'showPosterPreference' => true,
         ];
 
         return view('admin.components.viewAbstract', $data);
@@ -413,11 +436,18 @@ class AbstractController extends Controller
         $section->addTextBreak(1);
         $phpWord->addFontStyle('r2Style', array('bold'=>false, 'italic'=>false, 'size'=>12));
         $phpWord->addParagraphStyle('p2Style', array('align'=>'left'));
+        if ($abstract->submission_type_label) {
+            $section->addText('Submission Type: '.$abstract->submission_type_label,array('name'=>'Arial','size' => 12,'bold' => true),array('align'=>'left'));
+        }
         $section->addText('Abstract: '.$abstract->abstract_content,array('name'=>'Arial','size' => 12,'bold' => false),array('align'=>'left'));
         $section->addTextBreak(2);
 
+        foreach ($abstract->submissionTypeDetails() as $detailLabel => $detailValue) {
+            $section->addText($detailLabel.': '.preg_replace('/\s+/u', ' ', $detailValue),array('name'=>'Arial','size' => 12,'bold' => false),array('align'=>'left'));
+            $section->addTextBreak(1);
+        }
 
-        $section->addText('References',array('name'=>'Arial','size' => 12,'bold' => false),array('align'=>'left'));
+        $section->addText('Main References',array('name'=>'Arial','size' => 12,'bold' => false),array('align'=>'left'));
         $section->addTextBreak(1);
         $references=json_decode($abstract->references);
         if(!empty($references)){
@@ -427,6 +457,10 @@ class AbstractController extends Controller
         }
        
         $section->addTextBreak(1);
+
+        if ($abstract->poster_opt_in_label) {
+            $section->addText('Opted for poster presentation: '.$abstract->poster_opt_in_label,array('name'=>'Arial','size' => 12,'bold' => false),array('align'=>'left'));
+        }
 
         $downloadBaseName = sprintf('%d_%s_proposal.docx', $abstract->id, $abstract_index);
         $tempDir = storage_path('app/temp');

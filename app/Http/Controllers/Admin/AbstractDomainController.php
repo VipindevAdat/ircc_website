@@ -69,7 +69,7 @@ class AbstractDomainController extends Controller
 
         AbstractDomain::create($request->all());
 
-        return redirect()->route('admin.domain.index')->with('success', 'Abstract Type added successfully.');
+        return redirect()->route('admin.domain.index')->with('success', 'Research Domain added successfully.');
     }
 
     /**
@@ -103,7 +103,7 @@ class AbstractDomainController extends Controller
 
         $domain->update($request->all());
 
-        return redirect()->route('admin.domain.index')->with('success', 'Abstract Type updated successfully.');
+        return redirect()->route('admin.domain.index')->with('success', 'Research Domain updated successfully.');
     }
 
     /**

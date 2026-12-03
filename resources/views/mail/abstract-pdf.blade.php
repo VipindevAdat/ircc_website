@@ -60,8 +60,11 @@
             </tr>
          </table>
          
-         <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Category: {{ $result->category->name ?? 'N/A' }}</span></strong></p>
-         <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Domain: {{ $result->abstractDomain->domain ?? 'N/A' }}</span></strong></p>
+         <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Grade Category: {{ $result->category->name ?? 'N/A' }}</span></strong></p>
+         <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Research Domain: {{ $result->abstractDomain->domain ?? 'N/A' }}</span></strong></p>
+         @if($result->submission_type_label)
+         <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Submission Type: {{ $result->submission_type_label }}</span></strong></p>
+         @endif
          <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Title: {{$result['abstract_title']}}</span></strong></p>
          <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Corresponding Author: {{$result['correspondent_author']}}</span></strong></p>
          <p><strong><span style="font-size:21px;font-family:'Arial',sans-serif;color:black;">Student Authors: {{ implode(', ', $result['student_authors']) }}</span></strong></p>
@@ -73,10 +76,17 @@
             <strong><span style="font-size:15pt;font-family:'Arial',sans-serif;">Abstract:</span></strong>
             {{ $result['abstract_content'] }}
          </p>
+
+         @foreach($result->submissionTypeDetails() as $detailLabel => $detailValue)
+         <p class="abstract-class" style="white-space: pre-line;">
+            <strong><span style="font-size:15pt;font-family:'Arial',sans-serif;">{{ $detailLabel }}:</span></strong>
+            {{ $detailValue }}
+         </p>
+         @endforeach
          
        
          <p class="abstract-class">
-            <strong><span style="font-size:15pt;font-family:'Arial',sans-serif;">References:</span></strong><br>
+            <strong><span style="font-size:15pt;font-family:'Arial',sans-serif;">Main References:</span></strong><br>
             @if($result['references'])
             @php $references=json_decode($result['references'])@endphp
             @foreach($references as $reference)
@@ -84,6 +94,13 @@
             @endforeach
             @endif
          </p>
+
+         @if($result->poster_opt_in_label)
+         <p class="abstract-class">
+            <strong><span style="font-size:15pt;font-family:'Arial',sans-serif;">Opted for poster presentation:</span></strong>
+            {{ $result->poster_opt_in_label }}
+         </p>
+         @endif
         
       </div>
    </body>

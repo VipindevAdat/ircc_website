@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Registration;
+use App\Support\AbstractSubmissionType;
 use App\Traits\GivebutterHelper;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -113,7 +114,14 @@ class ExportRegistration implements FromCollection, WithHeadings, WithStyles, Wi
                     $abstract ? ($abstract->pid ?? '') : '',
                     $abstract ? (string) ($abstract->abstract_title ?? '') : '',
                     $abstract ? $this->plainText($abstract->abstract_content ?? '') : '',
+                    $abstract ? ($abstract->submission_type_label ?? '') : '',
+                    $abstract && $abstract->papers_reviewed !== null ? (string) $abstract->papers_reviewed : '',
+                    ...array_map(
+                        fn (string $column) => $abstract ? $this->plainText($abstract->{$column} ?? '') : '',
+                        array_keys(AbstractSubmissionType::TEXT_FIELDS)
+                    ),
                     $abstract ? $this->formatReferences($abstract->references ?? null) : '',
+                    $abstract ? ($abstract->poster_opt_in_label ?? '') : '',
                     $abstract ? (optional($abstract->category)->name ?? '') : '',
                     $abstract ? (optional($abstract->abstractDomain)->domain ?? '') : '',
                     $abstract ? $reviewLabel : '',
@@ -196,9 +204,13 @@ class ExportRegistration implements FromCollection, WithHeadings, WithStyles, Wi
             'Abstract reference (PID)',
             'Abstract title',
             'Abstract',
-            'References',
-            'Abstract category',
-            'Abstract Type',
+            'Submission type',
+            'Number of papers reviewed',
+            ...array_column(AbstractSubmissionType::TEXT_FIELDS, 'label'),
+            'Main references',
+            'Opted for poster presentation',
+            'Grade category',
+            'Research domain',
             'Abstract review status',
         ];
     }

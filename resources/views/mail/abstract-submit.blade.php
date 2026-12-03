@@ -94,6 +94,11 @@
                                                                                  <tr>
                                                                                     <td style="font-size: 15px; text-align: left; padding: 5px 0;">Title: {{$data->abstract_title}}</td>
                                                                                  </tr>
+                                                                                 @if($data->submission_type_label)
+                                                                                 <tr>
+                                                                                    <td style="font-size: 15px; text-align: left; padding: 5px 0;">Submission type: {{ $data->submission_type_label }}</td>
+                                                                                 </tr>
+                                                                                 @endif
                                                                                  <tr>
                                                                                     <td style="font-size: 15px; text-align: left; padding: 5px 0;">Authors: {{ is_array($data->student_authors) ? implode(', ', $data->student_authors) : 'N/A' }}</td>
                                                                                  </tr>

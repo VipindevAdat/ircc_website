@@ -35,7 +35,7 @@
                         <i class="bi bi-globe2 small me-2"></i> Dashboard
                     </a>
                 </li>
-                <li class="breadcrumb-item active" aria-current="page">Abstract Type</li>
+                <li class="breadcrumb-item active" aria-current="page">Research Domain</li>
             </ol>
         </nav>
     </div>
@@ -45,7 +45,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="d-md-flex gap-4 align-items-center">
-                        <div class="d-none d-md-flex">All Abstract Types</div>
+                        <div class="d-none d-md-flex">All Research Domains</div>
                         <div class="d-md-flex gap-4 align-items-center">
                             <form class="mb-3 mb-md-0">
                                 <div class="row g-3">
@@ -62,7 +62,7 @@
                         <div class="dropdown ms-auto">
                             <a href="{{ route('admin.domain.create') }}" class="btn btn-info">
                                 <i class="bi bi-plus"></i>
-                                Add Abstract Type</a>
+                                Add Research Domain</a>
                         </div>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                 <table class="table table-custom table-lg mb-0" id="domains">
                     <thead>
                     <tr>
-                        <th>Abstract Type</th>
+                        <th>Research Domain</th>
                         <th>Sort Order</th>
                         <th>Status</th>
                         <th>Actions</th>
@@ -86,7 +86,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="staticBackdropLabel">Delete Abstract Type</h5>
+                    <h5 class="modal-title" id="staticBackdropLabel">Delete Research Domain</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="delete-log-form"  method="POST">
@@ -94,7 +94,7 @@
                         <!-- <input type="hidden" name="_method" value="DELETE"> -->
                         <input type="hidden" name="_token" value="{{ csrf_token() }}">
                         <input type="hidden" id="deleteId" name="deleteId">
-                        <p>Are you sure you want to delete this Abstract Type</p>
+                        <p>Are you sure you want to delete this Research Domain</p>
                         <div class="modal-footer">
 
                             <button type="button" class="btn btn-sm btn-danger" data-bs-dismiss="modal">Close</button>
@@ -214,7 +214,7 @@
                         // toastr.success("plan deleted successfully", "Success");
                         Swal.fire({
                             icon: 'success',
-                            title: 'Abstract Type deleted successfully',
+                            title: 'Research Domain deleted successfully',
                             // text: 'we will notify through email once the adjustment is complete',
                             footer: ''
                         })

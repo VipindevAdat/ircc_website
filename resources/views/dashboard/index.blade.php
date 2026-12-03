@@ -657,6 +657,18 @@
                 $("#reference_error").hide();
             }
 
+            // Submission type, its visible fields, and poster question (defined in abstract-form.blade.php)
+            if (typeof window.validateAbstractTypeFields === 'function') {
+                var typeCheck = window.validateAbstractTypeFields();
+                if (typeCheck.limitError) {
+                    swal('Word limit exceeded', typeCheck.limitError, 'error');
+                    return false;
+                }
+                if (!typeCheck.valid) {
+                    isValid = false;
+                }
+            }
+
             if (isValid) {
                 var url = $form.attr('action');
                 $('#loading').show();

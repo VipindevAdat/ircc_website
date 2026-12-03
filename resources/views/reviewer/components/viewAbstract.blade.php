@@ -37,11 +37,11 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <h6>Category</h6>
+                            <h6>Grade Category</h6>
                             <p>{{ $category->name }}</p>
                         </div>
                         <div class="col-md-6">
-                            <h6>Abstract Type</h6>
+                            <h6>Research Domain</h6>
                             <p>{{ $abstractDomain->domain }}</p>
                         </div>
                     </div>

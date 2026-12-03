@@ -144,7 +144,7 @@
                     @endif
 
                     @if(isset($abstract) || $canAddAbstract)
-                    <form  method="post" class="donate-form" action="{{optional($abstract)->id ?route('abstract.update',optional($abstract)->id)  : route('abstract.store')}}" id="abstract-form">
+                    <form  method="post" class="donate-form form-inner" action="{{optional($abstract)->id ?route('abstract.update',optional($abstract)->id)  : route('abstract.store')}}" id="abstract-form">
                         @csrf
                         @if(isset($abstract))
                             @method('PUT')
@@ -154,7 +154,11 @@
                         <fieldset class="donate-form form-inner border-0 m-0 p-0" @if($isSubmittedCurrent) disabled @endif>
 
                             <h4>Enter Abstract Details</h4>
-                            <!-- Category -->
+                            @php
+                                $selectedSubmissionType = optional($abstract)->submission_type;
+                                $selectedPoster = optional($abstract)->poster_opt_in;
+                            @endphp
+                            <!-- Grade Category -->
                             <div class="row">
                                 <div class="col-md-6 form-group">
                                     @php
@@ -162,9 +166,9 @@
                                             ? (int) $abstract->category_id
                                             : null;
                                     @endphp
-                                    <label for="category_id" class="form-label">Category *</label>
+                                    <label for="category_id" class="form-label">Grade Category *</label>
                                     <select id="category_id" name="category_id" class="abstract-form-control">
-                                        <option value="" disabled @if($selectedCategoryId === null) selected @endif>Select Category</option>
+                                        <option value="" disabled @if($selectedCategoryId === null) selected @endif>Select Grade Category</option>
                                         @if($categories && $categories->count() > 0)
                                         @foreach($categories as $category)
                                             @php
@@ -201,12 +205,12 @@
                                         <option value="" disabled>No categories available. Please contact administrator.</option>
                                         @endif
                                     </select>
-                                    <div id="category_error" class="category_id1" style="color: #F15B43; display: none;">Category is required.</div>
-                                </div>                                
+                                    <div id="category_error" class="category_id1" style="color: #F15B43; display: none;">Grade Category is required.</div>
+                                </div>
                                 <div class="col-md-6 form-group">
-                                    <label for="abstract_domain" class="form-label">Abstract Type *</label>
+                                    <label for="abstract_domain" class="form-label">Research Domain *</label>
                                     <select id="abstract_domain" name="abstract_domain" class="abstract-form-control">
-                                        <option value="" disabled selected>Select Abstract Type</option>
+                                        <option value="" disabled selected>Select Research Domain</option>
                                         @foreach($abstractDomains as $domain)
                                             <option
                                                 value="{{ $domain->id }}"
@@ -215,10 +219,20 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <div id="domain_error" class="abstract_domain1"  style="color: #F15B43; display: none;">Abstract Type is required.</div>
+                                    <div id="domain_error" class="abstract_domain1"  style="color: #F15B43; display: none;">Research Domain is required.</div>
                                 </div>
 
-
+                                <!-- Submission Type -->
+                                <div class="col-md-6 form-group">
+                                    <label for="submission_type" class="form-label">Submission Type *</label>
+                                    <select id="submission_type" name="submission_type" class="abstract-form-control">
+                                        <option value="" disabled @if(! $selectedSubmissionType) selected @endif>Select Submission Type</option>
+                                        @foreach(\App\Support\AbstractSubmissionType::TYPES as $typeKey => $typeLabel)
+                                            <option value="{{ $typeKey }}" @if($selectedSubmissionType === $typeKey) selected @endif>{{ $typeLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div id="submission_type_error" class="submission_type1" style="color: #F15B43; display: none;">Submission Type is required.</div>
+                                </div>
                             </div>
 
                             <!-- Student Authors -->
@@ -285,10 +299,33 @@
                                     <span id="word_error" style="color: #F15B43; display: block;"></span>
                                     <div id="content_error"  class="abstract_content1" style="color: #F15B43; display: none;">Abstract is required.</div>
                                 </div>
+
+                                {{-- Type-specific fields. data-limits maps submission type => word limit (0 = no word limit); types not listed hide the field. --}}
+                                @php
+                                    $papersLimits = array_fill_keys(\App\Support\AbstractSubmissionType::PAPERS_REVIEWED_TYPES, 0);
+                                @endphp
+                                <div class="col-lg-6 col-12 form-group abstract-type-field" data-field="papers_reviewed" data-limits='@json($papersLimits)' style="display: none;">
+                                    <label for="papers_reviewed">Number of Papers Reviewed *</label>
+                                    <input type="number" id="papers_reviewed" name="papers_reviewed" class="abstract-form-control"
+                                           min="{{ \App\Support\AbstractSubmissionType::PAPERS_REVIEWED_MIN }}"
+                                           max="{{ \App\Support\AbstractSubmissionType::PAPERS_REVIEWED_MAX }}"
+                                           step="1" inputmode="numeric"
+                                           value="{{ optional($abstract)->papers_reviewed }}" disabled>
+                                    <div class="papers_reviewed1 abstract-type-error" style="color: #F15B43; display: none;"></div>
+                                </div>
+
+                                @foreach(\App\Support\AbstractSubmissionType::TEXT_FIELDS as $column => $typeField)
+                                    <div class="col-lg-12 col-12 form-group abstract-type-field" data-field="{{ $column }}" data-label="{{ $typeField['label'] }}" data-limits='@json($typeField['limits'])' style="display: none;">
+                                        <label for="{{ $column }}">{{ $typeField['label'] }} <span class="abstract-type-limit" style="font-size: 13px; color:gray"></span> *</label>
+                                        <textarea id="{{ $column }}" name="{{ $column }}" class="abstract-form-control" rows="6" disabled>{{ optional($abstract)->{$column} }}</textarea>
+                                        <small class="abstract-word-count d-block mt-1 text-muted"></small>
+                                        <div class="{{ $column }}1 abstract-type-error" style="color: #F15B43; display: none;"></div>
+                                    </div>
+                                @endforeach
                                 <!-- References -->
                                  
                                 <div class="col-lg-12 col-12 form-group repeater-2" id="abstractReferenceDiv">
-                                <label>References *</label>
+                                <label>Main References *</label>
                                 <div data-repeater-list="references">
                                 @if(optional($abstract)->references)
                                 @php $references=json_decode(optional($abstract)->references);@endphp
@@ -324,6 +361,25 @@
                                 </div>
                                 @endif
                                 </div>
+                                </div>
+
+                                <!-- Poster presentation preference -->
+                                <div class="col-lg-12 col-12 form-group" id="posterOptInGroup">
+                                    <fieldset class="border-0 p-0 m-0">
+                                        <legend class="form-label float-none w-auto p-0 mb-1" style="font-size: 1rem;">Do you want to opt for a poster presentation? *</legend>
+                                        <div class="d-flex" style="gap: 24px;">
+                                            <label class="d-flex align-items-center" style="gap: 6px; cursor: pointer;">
+                                                <input type="radio" name="poster_opt_in" value="1" class="abstract-form-control" style="width: auto;" @if($selectedPoster === true) checked @endif>
+                                                Yes
+                                            </label>
+                                            <label class="d-flex align-items-center" style="gap: 6px; cursor: pointer;">
+                                                <input type="radio" name="poster_opt_in" value="0" class="abstract-form-control" style="width: auto;" @if($selectedPoster === false) checked @endif>
+                                                No
+                                            </label>
+                                        </div>
+                                    </fieldset>
+                                    <small class="text-muted d-block mt-1">If you select "No", you may still be assigned to a poster presentation after the review. Oral presentations are assigned only after review and cannot be requested.</small>
+                                    <div id="poster_opt_in_error" class="poster_opt_in1" style="color: #F15B43; display: none;">Please answer whether you want to opt for a poster presentation.</div>
                                 </div>
 
                                 <!-- <div class="col-lg-12 col-12 form-group repeater-2" id="abstractReferenceDiv" >
@@ -441,7 +497,7 @@
                             var categorySelect = $("#category_id");
                             var previousCategoryId = categorySelect.val();
                             categorySelect.empty();
-                            categorySelect.append('<option value="" disabled>Select Category</option>');
+                            categorySelect.append('<option value="" disabled>Select Grade Category</option>');
                             $.each(response.categories, function (index, category) {
                                 categorySelect.append(
                                     '<option value="' + category.id + '">' + category.name + '</option>'
@@ -570,9 +626,140 @@
             }
         });
 
+        // Submission type: show only the fields the chosen type uses. Hidden fields are
+        // disabled (not submitted) but keep their text, so fields shared by two types
+        // keep what the participant typed when they switch.
+        $("#submission_type").on("change", function () {
+            $("#submission_type_error").hide();
+            applyAbstractSubmissionType();
+        });
+
+        $("#abstract-form").on("input", ".abstract-type-field textarea", function () {
+            updateAbstractTypeWordCount($(this).closest('.abstract-type-field'));
+        });
+
+        $("#abstract-form").on("input", "#papers_reviewed", function () {
+            $(this).closest('.abstract-type-field').find('.abstract-type-error').hide();
+        });
+
+        $("input[name='poster_opt_in']").on("change", function () {
+            $("#poster_opt_in_error").hide();
+        });
+
+        applyAbstractSubmissionType();
+
         // Submit is now handled by the browser (no AJAX) so that after save
         // the user stays on the abstract page via controller redirects.
     });
+
+    function abstractTypeWordCount(text) {
+        var normalized = $.trim(String(text || '').replace(/\s+/g, ' '));
+        return normalized === '' ? 0 : normalized.split(/\s+/).filter(Boolean).length;
+    }
+
+    // Word limit for a field under the currently selected type; null when the type hides it.
+    function abstractTypeFieldLimit($field) {
+        var type = $("#submission_type").val();
+        var limits = $field.data('limits') || {};
+        if (!type || !Object.prototype.hasOwnProperty.call(limits, type)) {
+            return null;
+        }
+        return parseInt(limits[type], 10) || 0;
+    }
+
+    function updateAbstractTypeWordCount($field) {
+        var limit = abstractTypeFieldLimit($field);
+        var $textarea = $field.find('textarea');
+        if (!limit || !$textarea.length) {
+            return;
+        }
+        var words = abstractTypeWordCount($textarea.val());
+        var $count = $field.find('.abstract-word-count');
+        if (words > limit) {
+            $count.text(words + ' words out of ' + limit + ' — remove ' + (words - limit) + ' to continue.')
+                .removeClass('text-muted').css('color', '#F15B43');
+        } else {
+            $count.text(words + ' words out of ' + limit).addClass('text-muted').css('color', '');
+            $field.find('.abstract-type-error').hide();
+        }
+    }
+
+    function applyAbstractSubmissionType() {
+        $('#abstract-form .abstract-type-field').each(function () {
+            var $field = $(this);
+            var limit = abstractTypeFieldLimit($field);
+            var visible = limit !== null;
+            $field.toggle(visible);
+            // Keep the whole form disabled when viewing a submitted abstract.
+            var formLocked = $field.closest('fieldset[disabled]').length > 0;
+            $field.find('input, textarea').prop('disabled', !visible || formLocked);
+            if (visible && limit) {
+                $field.find('.abstract-type-limit').text('(Maximum ' + limit + ' words)');
+                updateAbstractTypeWordCount($field);
+            }
+            if (!visible) {
+                $field.find('.abstract-type-error').hide();
+            }
+        });
+    }
+
+    // Called by the dashboard submit handler (index.blade.php). Validates only the
+    // fields visible for the chosen type, plus submission type and poster question.
+    window.validateAbstractTypeFields = function () {
+        var isValid = true;
+        var firstLimitError = null;
+
+        if (!$("#submission_type").val()) {
+            $("#submission_type_error").show();
+            isValid = false;
+        }
+
+        $('#abstract-form .abstract-type-field').each(function () {
+            var $field = $(this);
+            var limit = abstractTypeFieldLimit($field);
+            var $error = $field.find('.abstract-type-error');
+            if (limit === null) {
+                return;
+            }
+
+            if ($field.data('field') === 'papers_reviewed') {
+                var raw = $.trim($field.find('input').val());
+                var n = parseInt(raw, 10);
+                if (raw === '') {
+                    $error.text('Number of Papers Reviewed is required.').show();
+                    isValid = false;
+                } else if (!/^\d+$/.test(raw) || n < {{ \App\Support\AbstractSubmissionType::PAPERS_REVIEWED_MIN }} || n > {{ \App\Support\AbstractSubmissionType::PAPERS_REVIEWED_MAX }}) {
+                    $error.text('Enter a whole number from {{ \App\Support\AbstractSubmissionType::PAPERS_REVIEWED_MIN }} to {{ \App\Support\AbstractSubmissionType::PAPERS_REVIEWED_MAX }}.').show();
+                    isValid = false;
+                } else {
+                    $error.hide();
+                }
+                return;
+            }
+
+            var label = $field.data('label');
+            var text = $field.find('textarea').val();
+            var words = abstractTypeWordCount(text);
+            if (words === 0) {
+                $error.text(label + ' is required.').show();
+                isValid = false;
+            } else if (words > limit) {
+                var msg = label + ' may contain at most ' + limit + ' words (you have ' + words + ').';
+                $error.text(msg).show();
+                firstLimitError = firstLimitError || msg;
+                isValid = false;
+            } else {
+                $error.hide();
+            }
+        });
+
+        if ($("input[name='poster_opt_in']:checked").length === 0) {
+            $("#poster_opt_in_error").show();
+            isValid = false;
+        }
+
+        return { valid: isValid, limitError: firstLimitError };
+    };
 
     // Set submit_action and trigger form submit (used by Save as Draft / Submit buttons)
     function setAbstractActionAndSubmit(action) {

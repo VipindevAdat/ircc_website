@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Jobs\GenerateAbstractPdf;
 use App\Jobs\SendAbstractEmail;
+use App\Support\AbstractSubmissionType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -30,7 +31,17 @@ class AbstractSubmission extends Model
         'additional_authors',
         'correspondent_author',
         'abstract_content',
+        'submission_type',
+        'papers_reviewed',
+        'problem_statement',
+        'hypothesis',
+        'progress_till_now',
+        'methodology',
+        'experiments',
+        'results_analysis',
+        'conclusions',
         'references',
+        'poster_opt_in',
         'abstract_file',
         'score',
         'reviewer_id',
@@ -38,6 +49,11 @@ class AbstractSubmission extends Model
         'status',
         'edit_status',
         'edited_at'
+    ];
+
+    protected $casts = [
+        'papers_reviewed' => 'integer',
+        'poster_opt_in' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -167,6 +183,50 @@ class AbstractSubmission extends Model
     public function abstractReviewer()
     {
         return $this->hasOne(AbstractReviewer::class, 'abstract_id','id');
+    }
+
+    /**
+     * Human label for submission_type; null for abstracts created before types existed.
+     */
+    public function getSubmissionTypeLabelAttribute(): ?string
+    {
+        return AbstractSubmissionType::label($this->submission_type);
+    }
+
+    /**
+     * "Yes" / "No" for the poster preference, null when never answered.
+     */
+    public function getPosterOptInLabelAttribute(): ?string
+    {
+        if ($this->poster_opt_in === null) {
+            return null;
+        }
+
+        return $this->poster_opt_in ? 'Yes' : 'No';
+    }
+
+    /**
+     * Type-specific answers in form order (between abstract content and references).
+     *
+     * @return array<string, string> label => value
+     */
+    public function submissionTypeDetails(): array
+    {
+        $type = $this->submission_type;
+        $details = [];
+
+        if (AbstractSubmissionType::showsPapersReviewed($type) && $this->papers_reviewed !== null) {
+            $details['Number of Papers Reviewed'] = (string) $this->papers_reviewed;
+        }
+
+        foreach (AbstractSubmissionType::textFieldsFor($type) as $column => $field) {
+            $value = (string) ($this->{$column} ?? '');
+            if (trim($value) !== '') {
+                $details[$field['label']] = $value;
+            }
+        }
+
+        return $details;
     }
 
     /**

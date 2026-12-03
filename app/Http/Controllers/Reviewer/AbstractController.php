@@ -133,6 +133,9 @@ class AbstractController extends Controller
             'institute_name' => $registration->institution_name ?? 'Unknown Institution',
             'correspondent_author' => $abstract->correspondent_author ?? 'No corresponding author specified.',
             'reviews' => $reviews,
+            'abstract' => $abstract,
+            // Hidden from reviewers so it cannot bias scoring.
+            'showPosterPreference' => false,
         ];
 
         return view('admin.components.viewAbstract', $data);

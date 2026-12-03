@@ -12,8 +12,10 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use App\Support\AbstractSubmissionType;
 use App\Traits\GivebutterHelper;
 use Carbon\Carbon;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class AbstractController extends Controller
@@ -57,6 +59,89 @@ class AbstractController extends Controller
                 );
             }
         });
+    }
+
+    /**
+     * Rules for submission type, the fields that type shows, and the poster question.
+     * Fields hidden for the chosen type are not validated.
+     */
+    private function submissionTypeRules(Request $request): array
+    {
+        $type = $request->input('submission_type');
+
+        $rules = [
+            'submission_type' => ['required', Rule::in(AbstractSubmissionType::keys())],
+            'poster_opt_in' => 'required|in:0,1',
+        ];
+
+        if (AbstractSubmissionType::showsPapersReviewed($type)) {
+            $rules['papers_reviewed'] = 'required|integer|min:'.AbstractSubmissionType::PAPERS_REVIEWED_MIN
+                .'|max:'.AbstractSubmissionType::PAPERS_REVIEWED_MAX;
+        }
+
+        foreach (AbstractSubmissionType::textFieldsFor($type) as $column => $field) {
+            $rules[$column] = 'required|string';
+        }
+
+        return $rules;
+    }
+
+    private function submissionTypeAttributeNames(): array
+    {
+        $names = [
+            'category_id' => 'grade category',
+            'abstract_domain' => 'research domain',
+            'submission_type' => 'submission type',
+            'papers_reviewed' => 'number of papers reviewed',
+            'poster_opt_in' => 'poster presentation preference',
+        ];
+        foreach (AbstractSubmissionType::TEXT_FIELDS as $column => $field) {
+            $names[$column] = strtolower($field['label']);
+        }
+
+        return $names;
+    }
+
+    private function addSubmissionTypeWordLimitValidation(\Illuminate\Validation\Validator $validator, Request $request): void
+    {
+        $validator->after(function ($validator) use ($request) {
+            foreach (AbstractSubmissionType::textFieldsFor($request->input('submission_type')) as $column => $field) {
+                $words = AbstractSubmissionType::countWords((string) $request->input($column, ''));
+                if ($words > $field['limit']) {
+                    $validator->errors()->add(
+                        $column,
+                        $field['label'].' may contain at most '.$field['limit'].' words (you have '.$words.').'
+                    );
+                }
+            }
+        });
+    }
+
+    /**
+     * Columns to persist for the chosen type. Fields the type hides are cleared.
+     */
+    private function submissionTypeAttributes(Request $request): array
+    {
+        $type = $request->input('submission_type');
+
+        $attributes = [
+            'submission_type' => $type,
+            'poster_opt_in' => (int) $request->input('poster_opt_in') === 1,
+        ];
+
+        foreach (AbstractSubmissionType::typeSpecificColumns() as $column) {
+            $attributes[$column] = null;
+        }
+
+        if (AbstractSubmissionType::showsPapersReviewed($type)) {
+            $attributes['papers_reviewed'] = (int) $request->input('papers_reviewed');
+        }
+
+        foreach (AbstractSubmissionType::textFieldsFor($type) as $column => $field) {
+            $attributes[$column] = trim((string) $request->input($column, ''));
+        }
+
+        return $attributes;
     }
 
     private function abstractValidationUserMessage(\Illuminate\Validation\Validator $validator): string
@@ -233,7 +318,7 @@ class AbstractController extends Controller
         return $this->submissionsClosedResponse($request->expectsJson());
     }
 
-    $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+    $validator = \Illuminate\Support\Facades\Validator::make($request->all(), array_merge([
         'category_id' => 'required',
         'abstract_domain' => 'required|string|max:255',
         'abstract_title' => 'required|string|max:255',
@@ -242,7 +327,7 @@ class AbstractController extends Controller
         'additional_authors' => 'nullable|string|max:255',
         'correspondent_author' => 'required|string|max:255',
         'abstract_content' => 'required|string',
-    ]);
+    ], $this->submissionTypeRules($request)), [], $this->submissionTypeAttributeNames());
 
     // Custom check: ensure at least one reference has actual content
     $validator->after(function ($validator) use ($request) {
@@ -269,6 +354,7 @@ class AbstractController extends Controller
     });
 
     $this->addAbstractWordLimitValidation($validator, $request);
+    $this->addSubmissionTypeWordLimitValidation($validator, $request);
     $this->addStudentAuthorValidation($validator, $request);
 
     if ($validator->fails()) {
@@ -343,7 +429,7 @@ class AbstractController extends Controller
         $abstractBody = $this->normalizedAbstractContent((string) $request->input('abstract_content', ''));
 
         // Create a new abstract (no longer update-or-create by registration)
-        $abstract = AbstractSubmission::create([
+        $abstract = AbstractSubmission::create($this->submissionTypeAttributes($request) + [
             'registration_id'      => $user->id,
             'pid'                  => $newId,
             'category_id'          => $request->category_id,
@@ -416,7 +502,7 @@ class AbstractController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), array_merge([
             'category_id' => 'required',
             'abstract_domain' => 'required|string|max:255',
             'abstract_title' => 'required|string|max:255',
@@ -425,7 +511,7 @@ class AbstractController extends Controller
             'additional_authors' => 'nullable|string|max:255',
             'correspondent_author' => 'required|string|max:255',
             'abstract_content' => 'required|string',
-        ]);
+        ], $this->submissionTypeRules($request)), [], $this->submissionTypeAttributeNames());
 
         // Custom check: ensure at least one reference has actual content
         $validator->after(function ($validator) use ($request) {
@@ -452,6 +538,7 @@ class AbstractController extends Controller
         });
 
         $this->addAbstractWordLimitValidation($validator, $request);
+        $this->addSubmissionTypeWordLimitValidation($validator, $request);
         $this->addStudentAuthorValidation($validator, $request);
 
         if ($validator->fails()) {
@@ -517,7 +604,7 @@ class AbstractController extends Controller
 
            $abstractBody = $this->normalizedAbstractContent((string) $request->input('abstract_content', ''));
 
-           $abstractSubmission->update([
+           $abstractSubmission->update($this->submissionTypeAttributes($request) + [
                 'category_id' => $request->category_id,
                 'abstract_domain' => $request->abstract_domain,
                 'abstract_title' => $request->abstract_title,

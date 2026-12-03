@@ -37,13 +37,26 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <h6>Category</h6>
+                            <h6>Grade Category</h6>
                             <p>{{ $category }}</p>
                         </div>
                         <div class="col-md-6">
-                            <h6>Abstract Type</h6>
-                            <p>{{ $abstractDomain->domain }}</p>
+                            <h6>Research Domain</h6>
+                            <p>{{ $abstractDomain->domain ?? '—' }}</p>
                         </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Submission Type</h6>
+                            <p>{{ optional($abstract ?? null)->submission_type_label ?? '—' }}</p>
+                        </div>
+                        @if(!empty($showPosterPreference))
+                            <div class="col-md-6">
+                                <h6>Opted for Poster Presentation</h6>
+                                <p>{{ optional($abstract ?? null)->poster_opt_in_label ?? '—' }}</p>
+                            </div>
+                        @endif
                     </div>
 
                     <div class="row">
@@ -63,6 +76,27 @@
                             <p>{{ $content }}</p>
                         </div>
                     </div>
+
+                    @if(isset($abstract))
+                        @foreach($abstract->submissionTypeDetails() as $detailLabel => $detailValue)
+                            <h5>{{ $detailLabel }}</h5>
+                            <div class="row form-wrap">
+                                <div class="col-lg-12">
+                                    <p style="white-space: pre-line;">{{ $detailValue }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+
+                        @php $mainReferences = json_decode((string) $abstract->references, true) ?: []; @endphp
+                        @if(!empty($mainReferences))
+                            <h5>Main References</h5>
+                            <ul>
+                                @foreach($mainReferences as $mainReference)
+                                    <li>{{ is_array($mainReference) ? ($mainReference['references'] ?? '') : $mainReference }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    @endif
 
                     <div class="row mt-3" style="color:darkred">
                         <h5>Reviewer Scores</h5>
