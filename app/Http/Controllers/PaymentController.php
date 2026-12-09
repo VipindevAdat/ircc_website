@@ -48,33 +48,38 @@ class PaymentController extends Controller
         $paymentDoneCount = Payment::where('registration_id', $user->id)->where('payment_status',3)->sum('participants');
         $paymentPendingCount = $participantsCount - $paymentDoneCount;
 
-        $paymentModes = [];
-        $paymentModeSetting = Setting::where('code', 'payment_mode')->first();
-        $paymentModesArray = [];
-        $paymentModeSelected = [];
-        
-        if ($paymentModeSetting) {
-            $paymentModesArray = json_decode($paymentModeSetting->dataset, true) ?? [];
-            $value = $paymentModeSetting->value;
-            if (!empty($value)) {
-                $paymentModeSelected = json_decode($value, true) ?? [];
-            }
-        }
-        
-        // If no payment modes are selected, show all available modes
-        if (empty($paymentModeSelected) && !empty($paymentModesArray)) {
-            $paymentModes = $paymentModesArray;
-        } else {
-            $paymentModes = $this->found_in_array($paymentModesArray, $paymentModeSelected);
-        }
-        
-        // Fallback: If still empty, provide default payment modes
-        if (empty($paymentModes)) {
-            $paymentModes = [
-                ['id' => 0, 'name' => 'Online Transaction'],
-                ['id' => 1, 'name' => 'Direct Bank Transfer']
-            ];
-        }
+        // Online Transaction (Givebutter) disabled: only Direct Bank Transfer is offered.
+        // Original admin-setting driven resolution kept below for reference:
+        // $paymentModes = [];
+        // $paymentModeSetting = Setting::where('code', 'payment_mode')->first();
+        // $paymentModesArray = [];
+        // $paymentModeSelected = [];
+
+        // if ($paymentModeSetting) {
+        // $paymentModesArray = json_decode($paymentModeSetting->dataset, true) ?? [];
+        // $value = $paymentModeSetting->value;
+        // if (!empty($value)) {
+        // $paymentModeSelected = json_decode($value, true) ?? [];
+        // }
+        // }
+
+        // // If no payment modes are selected, show all available modes
+        // if (empty($paymentModeSelected) && !empty($paymentModesArray)) {
+        // $paymentModes = $paymentModesArray;
+        // } else {
+        // $paymentModes = $this->found_in_array($paymentModesArray, $paymentModeSelected);
+        // }
+
+        // // Fallback: If still empty, provide default payment modes
+        // if (empty($paymentModes)) {
+        // $paymentModes = [
+        // ['id' => 0, 'name' => 'Online Transaction'],
+        // ['id' => 1, 'name' => 'Direct Bank Transfer']
+        // ];
+        // }
+        $paymentModes = [
+            ['id' => 1, 'name' => 'Direct Bank Transfer']
+        ];
         $paymentPendingCount = $participantsCount - $paidParticipantsCount;
         $totalAmountPaid = $payments->sum('amount');
         $payment_summary = $this->user_payments();
@@ -149,6 +154,15 @@ class PaymentController extends Controller
         $payment_summary = $this->user_payments();
         $isFirstPayment = Payment::where('registration_id', $user->id)->where('payment_status',3)->doesntExist();
         
+        // Online Transaction disabled: only Direct Bank Transfer is accepted.
+        if ($request->input('payment_mode') !== 'Direct Bank Transfer') {
+            $message = 'Only Direct Bank Transfer is currently accepted.';
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+            return redirect()->back()->with('error', $message);
+        }
+
         // Check if there's already a pending payment for Online Transaction (to prevent loops)
         if ($request->input('payment_mode') === 'Online Transaction') {
             $pendingPayment = Payment::where('registration_id', $user->id)
@@ -246,7 +260,7 @@ class PaymentController extends Controller
         }
         
         $request->validate([
-            'payment_mode' => 'required|string|max:255',
+            'payment_mode' => 'required|string|in:Direct Bank Transfer',
         ]);
     
         $payment_reference = null;

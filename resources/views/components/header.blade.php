@@ -106,9 +106,11 @@
                         <li>
                            <a href="{{route('committee')}}">Committee</a>
                         </li>
+                        {{-- Donation hidden for now
                         <li>
                            <a href="{{route('donation')}}">Donation</a>
                         </li>
+                        --}}
                      </ul>
                   </li>
                   <!-- Media Dropdown Group: Awards, Gallery -->

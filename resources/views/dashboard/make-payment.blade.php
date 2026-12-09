@@ -200,34 +200,31 @@
                                         $gyraPriceDisplay = $payment_summary['gyraPrice'] ?? '0.00';
                                     @endphp
                                     
+                                    @php
+                                        $pendingGyraStudentCount = (int) ($payment_summary['pendingGyraStudentCount'] ?? 0);
+                                        $pendingGyraAdultCount = (int) ($payment_summary['pendingGyraAdultCount'] ?? 0);
+                                        $pendingGyraStudentSubtotal = $payment_summary['pendingGyraStudentSubtotal'] ?? '0.00';
+                                        $pendingGyraAdultSubtotal = $payment_summary['pendingGyraAdultSubtotal'] ?? '0.00';
+                                        $breakdownLines = [
+                                            ['count' => $pendingGyraStudentCount, 'label' => 'GYRA Student', 'price' => $gyraPriceDisplay, 'subtotal' => $pendingGyraStudentSubtotal],
+                                            ['count' => $pendingGyraAdultCount, 'label' => 'GYRA Adult', 'price' => $gyraPriceDisplay, 'subtotal' => $pendingGyraAdultSubtotal],
+                                            ['count' => $studentCountEarly, 'label' => 'Non-GYRA Student', 'suffix' => ' (Early)', 'price' => $studentPriceEarly, 'subtotal' => $studentSubtotalEarly],
+                                            ['count' => $studentCountRegular, 'label' => 'Non-GYRA Student', 'suffix' => '', 'price' => $studentPriceRegular, 'subtotal' => $studentSubtotalRegular],
+                                            ['count' => $adultCount, 'label' => 'Non-GYRA Adult', 'price' => $adultPrice, 'subtotal' => $adultSubtotal],
+                                        ];
+                                    @endphp
                                     @if($studentCount > 0 || $adultCount > 0 || $pendingGyraCount > 0)
                                         <p style="font-size: 16px; margin-bottom: 10px; font-weight: bold;">
                                             <span>Pricing Breakdown</span>
                                         </p>
-                                        @if($studentCountEarly > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $studentCountEarly }} Student{{ $studentCountEarly > 1 ? 's' : '' }} (Early) × ${{ $studentPriceEarly }}</span>
-                                                <span class="float-end">${{ $studentSubtotalEarly }}</span>
-                                            </p>
-                                        @endif
-                                        @if($studentCountRegular > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $studentCountRegular }} Student{{ $studentCountRegular > 1 ? 's' : '' }} (Regular) × ${{ $studentPriceRegular }}</span>
-                                                <span class="float-end">${{ $studentSubtotalRegular }}</span>
-                                            </p>
-                                        @endif
-                                        @if($adultCount > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $adultCount }} Adult{{ $adultCount > 1 ? 's' : '' }} × ${{ $adultPrice }}</span>
-                                                <span class="float-end">${{ $adultSubtotal }}</span>
-                                            </p>
-                                        @endif
-                                        @if($pendingGyraCount > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $pendingGyraCount }} GYRA affiliated × ${{ $gyraPriceDisplay }}</span>
-                                                <span class="float-end">${{ $pendingGyraSubtotal }}</span>
-                                            </p>
-                                        @endif
+                                        @foreach($breakdownLines as $line)
+                                            @if($line['count'] > 0)
+                                                <p style="margin-bottom: 8px; font-size: 14px;">
+                                                    <span>{{ $line['count'] }} {{ $line['label'] }}{{ $line['count'] > 1 ? 's' : '' }}{{ $line['suffix'] ?? '' }} × ${{ $line['price'] }}</span>
+                                                    <span class="float-end">${{ $line['subtotal'] }}</span>
+                                                </p>
+                                            @endif
+                                        @endforeach
                                     @else
                                     <p style="font-size: 16px; margin-bottom: 15px">
                                         <span>Amount Per Participant</span>
@@ -523,6 +520,7 @@
                             </div>
                             <h4>Payment Mode</h4>
                             
+{{-- Givebutter fee notice disabled (Online Transaction not offered)
                             <!-- Givebutter Fee Information Image + Important Notice -->
                             <div class="mb-4" style="text-align: center; margin: 20px 0;">
                                 @php
@@ -545,6 +543,7 @@
                                     </ul>
                                 </div>
                             </div>
+--}}
                             
                             <form action="{{ route('account.registration.payment') }}" method="POST" id="payment-form">
                                 @csrf
@@ -563,9 +562,11 @@
                                                        id="{{ Str::slug($paymentMode['name'], '-') }}"
                                                     {{ $loop->first ? 'checked' : '' }}>
                                                 <span class="radio-field"></span>
-                                                {{ $paymentMode['name'] }}
+                                                {{-- Display label only; stored value stays 'Direct Bank Transfer' --}}
+                                                {{ $paymentMode['name'] === 'Direct Bank Transfer' ? 'Direct bank transfer or UPI' : $paymentMode['name'] }}
                                             </label>
                                         </div>
+{{-- Online Transaction disabled: only Direct Bank Transfer is offered. Block kept below for reference.
                                         @if($paymentMode['name'] === 'Online Transaction')
                                     <!-- Payment Confirmation Modal -->
                                     <div class="modal fade" id="payment-confirmation-modal" tabindex="-1" aria-labelledby="paymentConfirmationModalLabel" aria-hidden="true">
@@ -666,11 +667,12 @@
                                             </div>
                                         </div>
                                     </div>
-                                        @elseif($paymentMode['name'] === 'Direct Bank Transfer')
-                                    <div class="desc d-none" id="bank-transfer-details">
+{{-- END Online Transaction (disabled) --}}
+                                        @if($paymentMode['name'] === 'Direct Bank Transfer')
+                                    <div class="desc" id="bank-transfer-details">
                                         <div class="row">
                                         <div class="col-md-12">
-                                        <p> Make your payment directly into our bank account or Scanning QRCode. After payment through bank account share payment details. You can't submit an abstract until our support team approves the payment.</p>
+                                        <p> Make your payment directly into our bank account or by scanning the QR code (UPI). After payment through bank account share payment details. You can't submit an abstract until our support team approves the payment.</p>
                                         </div>
                                         <div class="col-md-6">
                                        <div class="vacancy-content">
@@ -705,7 +707,7 @@
                                                 <div class="row">
                                                     <div class="col-sm-4 text-sm-right ">Account Name</div>
                                                     <div class="col-sm-1 text-center d-none d-sm-inline">:</div>
-                                                    <div class="col-sm-7 fw-bold">Global young researchers academy</div>
+                                                    <div class="col-sm-7 fw-bold">Global Young Researchers Academy</div>
                                                 </div>
                                                 <div class="row pb-1">
                                                     <div class="col-sm-4 text-sm-right">Bank Name</div>
@@ -722,7 +724,7 @@
                                         <div class="row">
                                         <h5>Scan QRCode</h5>
                                         <div class="col-sm-12" style="text-align: center;">
-                                        <img src="{{url('front/images/qr_code.png')}}" style="max-width:50%;" alt="">
+                                        <img src="{{url('front/images/qr_code.jpg')}}" style="max-width:50%;" alt="">
                                         </div>
                                         </div>
                                        </div>

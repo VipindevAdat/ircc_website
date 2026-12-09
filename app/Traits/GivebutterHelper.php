@@ -992,6 +992,8 @@ trait GivebutterHelper
             'pendingGyraStudentCount' => $pendingGyraStudentCount,
             'pendingGyraAdultCount' => $pendingGyraAdultCount,
             'pendingGyraSubtotal' => number_format($pendingGyraStudentSubtotal + $pendingGyraAdultSubtotal, 2),
+            'pendingGyraStudentSubtotal' => number_format($pendingGyraStudentSubtotal, 2),
+            'pendingGyraAdultSubtotal' => number_format($pendingGyraAdultSubtotal, 2),
             'rise150_student_discount' => number_format(round($rise150StudentDiscount, 2), 2),
         ];
     }

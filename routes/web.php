@@ -35,7 +35,8 @@ Route::get('about', [App\Http\Controllers\HomeController::class, 'about'])->name
 Route::get('committee', [App\Http\Controllers\HomeController::class, 'committee'])->name('committee');
 Route::get('speakers', [App\Http\Controllers\HomeController::class, 'speakers'])->name('speakers');
 Route::get('program-schedule', [App\Http\Controllers\HomeController::class, 'programSchedule'])->name('program-schedule');
-Route::get('donation', [App\Http\Controllers\HomeController::class, 'donation'])->name('donation');
+// Donation page hidden for now
+// Route::get('donation', [App\Http\Controllers\HomeController::class, 'donation'])->name('donation');
 Route::get('awards', [App\Http\Controllers\HomeController::class, 'awards'])->name('awards');
 Route::get('guidelines', [App\Http\Controllers\HomeController::class, 'guidelines'])->name('guidelines');
 Route::get('contact-us', [App\Http\Controllers\HomeController::class, 'contact_us'])->name('contact-us');
