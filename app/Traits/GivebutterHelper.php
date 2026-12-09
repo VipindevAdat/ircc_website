@@ -697,6 +697,12 @@ trait GivebutterHelper
         $studentPrice = Registration::studentUnitPriceForNewAccount();
         $adultPrice = (float) optional(Setting::where('code', 'adult_fee')->first())->value ?? 50.00; // Adult Attendee price (configurable)
         $registrationFee = (float) optional(Setting::where('code', 'registration_fee')->first())->value ?? 0;
+        // Flat price for GYRA-affiliated participants (student or adult). Blank/missing setting = GYRA pricing off.
+        $gyraRaw = optional(Setting::where('code', 'gyra_affiliated_price')->first())->value;
+        $gyraPrice = ($gyraRaw !== null && trim((string) $gyraRaw) !== '' && is_numeric($gyraRaw)) ? (float) $gyraRaw : null;
+        $isGyra = function ($participant) use ($gyraPrice) {
+            return $gyraPrice !== null && (bool) $participant->is_gyra_affiliated;
+        };
 
         // Get participants, excluding deleted ones (type = 2)
         $participants = Participant::where('registration_id', $registrationId)->where('type', '<>', 2)->get();
@@ -734,6 +740,8 @@ trait GivebutterHelper
         $studentCountRegular = 0;
         $studentSubtotalEarly = 0.0;
         $studentSubtotalRegular = 0.0;
+        $gyraStudentCount = 0;
+        $gyraAdultCount = 0;
         
         foreach ($participants as $participant) {
             // Use the participant's stored role for pricing calculation
@@ -746,7 +754,14 @@ trait GivebutterHelper
             }
             
             // Count based on role
+            if ($role === 'student' && $isGyra($participant)) {
+                // GYRA-affiliated student: flat GYRA price, no early/regular split
+                $studentCount++;
+                $gyraStudentCount++;
+                $studentSubtotal += $gyraPrice;
+            }
             if ($role === 'student') {
+                if (!$isGyra($participant)) {
                 $studentCount++;
                 // Price each student by when that participant was added.
                 // This prevents retroactive repricing of already-paid early-bird participants
@@ -762,6 +777,7 @@ trait GivebutterHelper
                     $studentSubtotal += $studentPriceRegular;
                     $studentCountRegular++;
                     $studentSubtotalRegular += $studentPriceRegular;
+                }
                 }
                 // Check if student is under 12
                 $age = $participant->age ? (int)$participant->age : null;
@@ -795,6 +811,9 @@ trait GivebutterHelper
             // Count all adults in the participants list
             if ($role === 'adult') {
                 $adultCount++;
+                if ($isGyra($participant)) {
+                    $gyraAdultCount++;
+                }
             }
         }
         
@@ -809,7 +828,7 @@ trait GivebutterHelper
         $participantsCount = $participants->count();
         
         // Calculate subtotal based on role
-        $adultSubtotal = $adultCount * $adultPrice;
+        $adultSubtotal = (($adultCount - $gyraAdultCount) * $adultPrice) + ($gyraAdultCount * ($gyraPrice ?? 0));
         $subTotal = $studentSubtotal + $adultSubtotal;
         
         // For backward compatibility, calculate average amount per head
@@ -873,6 +892,10 @@ trait GivebutterHelper
         $pendingStudentSubtotalEarly = 0.0;
         $pendingStudentSubtotalRegular = 0.0;
         $pendingAdultSubtotal = 0.0;
+        $pendingGyraStudentCount = 0;
+        $pendingGyraAdultCount = 0;
+        $pendingGyraStudentSubtotal = 0.0;
+        $pendingGyraAdultSubtotal = 0.0;
         /** Dollar savings if RISE150 reprices unpaid regular-rate students to early-bird (same loop as amount payable). */
         $rise150StudentDiscount = 0.0;
 
@@ -885,6 +908,20 @@ trait GivebutterHelper
                 $role = $participant->role;
                 if (empty($role) || $role === null) {
                     $role = ($participant->type == 1) ? 'adult' : 'student';
+                }
+
+                if ($isGyra($participant)) {
+                    $totalAmountPayable += $gyraPrice;
+                    if ($role === 'adult') {
+                        $pendingGyraAdultCount++;
+                        $pendingGyraAdultSubtotal += $gyraPrice;
+                    } else {
+                        $pendingGyraStudentCount++;
+                        $pendingGyraStudentSubtotal += $gyraPrice;
+                        // RISE150 reprices to the early-bird rate; only helps if GYRA price is above it
+                        $rise150StudentDiscount += max(0.0, $gyraPrice - $studentPriceEarly);
+                    }
+                    continue;
                 }
 
                 if ($role === 'adult') {
@@ -913,8 +950,9 @@ trait GivebutterHelper
         }
         $refund = $paidAmount > $subTotal ? $paidAmount - $subTotal : 0;
 
-        $studentAmountPayable = round($pendingStudentSubtotalEarly + $pendingStudentSubtotalRegular, 2);
-        $adultAmountPayable = round($pendingAdultSubtotal, 2);
+        // GYRA participants fall into their role's bucket so coupons (student %, fixed total, RISE) still apply.
+        $studentAmountPayable = round($pendingStudentSubtotalEarly + $pendingStudentSubtotalRegular + $pendingGyraStudentSubtotal, 2);
+        $adultAmountPayable = round($pendingAdultSubtotal + $pendingGyraAdultSubtotal, 2);
 
         return [
             'subTotal' => number_format($subTotal, 2),
@@ -945,6 +983,15 @@ trait GivebutterHelper
             'pendingStudentSubtotalEarly' => number_format($pendingStudentSubtotalEarly, 2),
             'pendingStudentSubtotalRegular' => number_format($pendingStudentSubtotalRegular, 2),
             'pendingAdultSubtotal' => number_format($pendingAdultSubtotal, 2),
+            'gyraPrice' => $gyraPrice !== null ? number_format($gyraPrice, 2) : null,
+            'gyraCount' => $gyraStudentCount + $gyraAdultCount,
+            'gyraStudentCount' => $gyraStudentCount,
+            'gyraAdultCount' => $gyraAdultCount,
+            'gyraSubtotal' => number_format(($gyraStudentCount + $gyraAdultCount) * ($gyraPrice ?? 0), 2),
+            'pendingGyraCount' => $pendingGyraStudentCount + $pendingGyraAdultCount,
+            'pendingGyraStudentCount' => $pendingGyraStudentCount,
+            'pendingGyraAdultCount' => $pendingGyraAdultCount,
+            'pendingGyraSubtotal' => number_format($pendingGyraStudentSubtotal + $pendingGyraAdultSubtotal, 2),
             'rise150_student_discount' => number_format(round($rise150StudentDiscount, 2), 2),
         ];
     }

@@ -152,6 +152,9 @@ class RegistrationController extends Controller
                 })
                 ->orderColumn('payment_status', function ($query, $order) {
                     $adultFee = (float) (optional(Setting::where('code', 'adult_fee')->first())->value ?? 50);
+                    $gyraRaw = optional(Setting::where('code', 'gyra_affiliated_price')->first())->value;
+                    $gyraFee = ($gyraRaw !== null && trim((string) $gyraRaw) !== '' && is_numeric($gyraRaw)) ? (float) $gyraRaw : null;
+                    $gyraWhen = $gyraFee !== null ? "WHEN par.is_gyra_affiliated = 1 THEN {$gyraFee} " : '';
                     $query->reorder()->orderByRaw("
                         (CASE 
                             WHEN COALESCE((SELECT SUM(COALESCE(p.paid_amount, p.amount, 0)) 
@@ -162,7 +165,7 @@ class RegistrationController extends Controller
                                                FROM payments p 
                                                WHERE p.registration_id = registrations.id 
                                                AND p.payment_status = 3), 0) >= 
-                                     COALESCE((SELECT SUM(CASE WHEN par.role = 'adult' THEN {$adultFee} ELSE COALESCE(registrations.student_participant_unit_price, 150) END) 
+                                     COALESCE((SELECT SUM(CASE {$gyraWhen}WHEN par.role = 'adult' THEN {$adultFee} ELSE COALESCE(registrations.student_participant_unit_price, 150) END) 
                                                FROM participants par 
                                                WHERE par.registration_id = registrations.id 
                                                AND par.type <> 2), 0)

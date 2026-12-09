@@ -108,11 +108,21 @@
                                                 $pendSubEarly = (float)str_replace(',', '', $paymentSummary['pendingStudentSubtotalEarly'] ?? '0.00');
                                                 $pendSubReg = (float)str_replace(',', '', $paymentSummary['pendingStudentSubtotalRegular'] ?? '0.00');
                                                 $pendSubAdult = (float)str_replace(',', '', $paymentSummary['pendingAdultSubtotal'] ?? '0.00');
+                                                $gyraPriceVal = (float)str_replace(',', '', $paymentSummary['gyraPrice'] ?? '0.00');
+                                                $gyraStudents = (int)($paymentSummary['gyraStudentCount'] ?? 0);
+                                                $gyraAdults = (int)($paymentSummary['gyraAdultCount'] ?? 0);
+                                                $gyraAll = $gyraStudents + $gyraAdults;
+                                                $pendGyra = (int)($paymentSummary['pendingGyraCount'] ?? 0);
+                                                $pendSubGyra = (float)str_replace(',', '', $paymentSummary['pendingGyraSubtotal'] ?? '0.00');
+                                                $adultCount = $adultCount - $gyraAdults;
+                                                $studentCount = $studentCount - $gyraStudents;
+                                                $studentSubtotal = $studentCount * $studentPrice;
+                                                $adultSubtotal = $adultCount * $adultPrice;
                                             @endphp
                                             <p style="font-size: 13px; color: #666; margin: 0 0 10px 0;">Student rates reflect when each participant was added (early-bird vs regular). Already-paid participant slots are not charged again.</p>
                                             <table width="100%" cellpadding="5" border="0" style="border: none;">
                                             <tbody>
-                                               @if($studentCount > 0 || $adultCount > 0)
+                                               @if($studentCount > 0 || $adultCount > 0 || $gyraAll > 0)
                                                    @if($secEarly > 0 || $secReg > 0)
                                                        @if($secEarly > 0)
                                                        <tr>
@@ -136,6 +146,12 @@
                                                    <tr>
                                                       <td><span>{{ $adultCount }} Adult{{ $adultCount > 1 ? 's' : '' }} × ${{ number_format($adultPrice, 2) }}:</span></td>
                                                       <td width="25%"><span class="float-end">${{ number_format($adultSubtotal, 2) }}</span></td>
+                                                   </tr>
+                                                   @endif
+                                                   @if($gyraAll > 0)
+                                                   <tr>
+                                                      <td><span>{{ $gyraAll }} GYRA affiliated × ${{ number_format($gyraPriceVal, 2) }}:</span></td>
+                                                      <td width="25%"><span class="float-end">${{ number_format($gyraAll * $gyraPriceVal, 2) }}</span></td>
                                                    </tr>
                                                    @endif
                                                @else
@@ -201,7 +217,7 @@
                                                   <td width="25%"><span class="float-end">${{ number_format($paymentSummary['amountRemaining'], 2) }}</span></td>
                                                </tr>
                                                @endif
-                                               @if(($pendEarly + $pendReg + $pendAdult) > 0)
+                                               @if(($pendEarly + $pendReg + $pendAdult + $pendGyra) > 0)
                                                <tr>
                                                   <td colspan="2" style="padding-top: 12px; font-size: 13px; color: #555;"><strong>Pending payment breakdown</strong> (only unpaid participant slots)</td>
                                                </tr>
@@ -221,6 +237,12 @@
                                                <tr>
                                                   <td><span>{{ $pendAdult }} Adult{{ $pendAdult > 1 ? 's' : '' }} × ${{ number_format($adultPrice, 2) }}:</span></td>
                                                   <td width="25%"><span class="float-end">${{ number_format($pendSubAdult, 2) }}</span></td>
+                                               </tr>
+                                               @endif
+                                               @if($pendGyra > 0)
+                                               <tr>
+                                                  <td><span>{{ $pendGyra }} GYRA affiliated × ${{ number_format($gyraPriceVal, 2) }}:</span></td>
+                                                  <td width="25%"><span class="float-end">${{ number_format($pendSubGyra, 2) }}</span></td>
                                                </tr>
                                                @endif
                                                @endif

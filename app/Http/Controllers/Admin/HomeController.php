@@ -38,6 +38,10 @@ class HomeController extends Controller
     public function index()
     {
         $adultFee = (float) (optional(Setting::where('code', 'adult_fee')->first())->value ?? 50);
+        $gyraRaw = optional(Setting::where('code', 'gyra_affiliated_price')->first())->value;
+        $gyraFee = ($gyraRaw !== null && trim((string) $gyraRaw) !== '' && is_numeric($gyraRaw)) ? (float) $gyraRaw : null;
+        // Interpolated value is a validated float, not user input.
+        $gyraWhen = $gyraFee !== null ? "WHEN par.is_gyra_affiliated = 1 THEN {$gyraFee} " : '';
 
         // Count registrations with completed payment
         $paymentCompletedCount = Registration::whereRaw("
@@ -49,7 +53,7 @@ class HomeController extends Controller
                           FROM payments p 
                           WHERE p.registration_id = registrations.id 
                           AND p.payment_status = 3), 0) >= 
-                COALESCE((SELECT SUM(CASE WHEN par.role = 'adult' THEN ? ELSE 150 END) 
+                COALESCE((SELECT SUM(CASE {$gyraWhen}WHEN par.role = 'adult' THEN ? ELSE 150 END) 
                           FROM participants par 
                           WHERE par.registration_id = registrations.id 
                           AND par.type <> 2), 0)
@@ -57,7 +61,7 @@ class HomeController extends Controller
 
         // Count abstracts (status=1) where payment is completed
         $abstractCompletedCount = AbstractSubmission::where('status', 1)
-            ->whereHas('registration', function ($q) use ($adultFee) {
+            ->whereHas('registration', function ($q) use ($adultFee, $gyraWhen) {
                 $q->whereRaw("
                     COALESCE((SELECT SUM(COALESCE(p.paid_amount, p.amount, 0)) 
                               FROM payments p 
@@ -67,7 +71,7 @@ class HomeController extends Controller
                                   FROM payments p 
                                   WHERE p.registration_id = registrations.id 
                                   AND p.payment_status = 3), 0) >= 
-                        COALESCE((SELECT SUM(CASE WHEN par.role = 'adult' THEN ? ELSE 150 END) 
+                        COALESCE((SELECT SUM(CASE {$gyraWhen}WHEN par.role = 'adult' THEN ? ELSE 150 END) 
                                   FROM participants par 
                                   WHERE par.registration_id = registrations.id 
                                   AND par.type <> 2), 0)

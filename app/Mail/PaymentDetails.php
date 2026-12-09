@@ -191,6 +191,13 @@ class PaymentDetails extends Mailable
             'pendingStudentSubtotalEarly' => $paymentSummary['pendingStudentSubtotalEarly'] ?? '0.00',
             'pendingStudentSubtotalRegular' => $paymentSummary['pendingStudentSubtotalRegular'] ?? '0.00',
             'pendingAdultSubtotal' => $paymentSummary['pendingAdultSubtotal'] ?? '0.00',
+            'gyraPrice' => $paymentSummary['gyraPrice'] ?? null,
+            'gyraCount' => $paymentSummary['gyraCount'] ?? 0,
+            'gyraStudentCount' => $paymentSummary['gyraStudentCount'] ?? 0,
+            'gyraAdultCount' => $paymentSummary['gyraAdultCount'] ?? 0,
+            'gyraSubtotal' => $paymentSummary['gyraSubtotal'] ?? '0.00',
+            'pendingGyraCount' => $paymentSummary['pendingGyraCount'] ?? 0,
+            'pendingGyraSubtotal' => $paymentSummary['pendingGyraSubtotal'] ?? '0.00',
         ];
     }
 }

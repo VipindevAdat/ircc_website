@@ -49,8 +49,11 @@
                                                 <textarea class="form-control" rows="4" name="{{ $setting->code }}">{{ $setting->value }}</textarea>
                                             @else
                                                 <input type="{{ $setting->field_type }}" name="{{ $setting->code }}" class="form-control"
-                                                value="{{ $setting->value }}" placeholder="{{ $setting->placeholder }}">
+                                                value="{{ old($setting->code, $setting->value) }}" placeholder="{{ $setting->placeholder }}">
                                             @endif
+                                            @error($setting->code)
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
                                         </div>
                                     </div>
                                 @endforeach

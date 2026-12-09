@@ -195,9 +195,12 @@
                                         $studentSubtotalEarly = $payment_summary['pendingStudentSubtotalEarly'] ?? ($payment_summary['studentSubtotalEarly'] ?? '0.00');
                                         $studentSubtotalRegular = $payment_summary['pendingStudentSubtotalRegular'] ?? ($payment_summary['studentSubtotalRegular'] ?? '0.00');
                                         $adultSubtotal = isset($payment_summary['pendingAdultSubtotal']) ? $payment_summary['pendingAdultSubtotal'] : (isset($payment_summary['adultSubtotal']) ? $payment_summary['adultSubtotal'] : '0.00');
+                                        $pendingGyraCount = (int) ($payment_summary['pendingGyraCount'] ?? 0);
+                                        $pendingGyraSubtotal = $payment_summary['pendingGyraSubtotal'] ?? '0.00';
+                                        $gyraPriceDisplay = $payment_summary['gyraPrice'] ?? '0.00';
                                     @endphp
                                     
-                                    @if($studentCount > 0 || $adultCount > 0)
+                                    @if($studentCount > 0 || $adultCount > 0 || $pendingGyraCount > 0)
                                         <p style="font-size: 16px; margin-bottom: 10px; font-weight: bold;">
                                             <span>Pricing Breakdown</span>
                                         </p>
@@ -217,6 +220,12 @@
                                             <p style="margin-bottom: 8px; font-size: 14px;">
                                                 <span>{{ $adultCount }} Adult{{ $adultCount > 1 ? 's' : '' }} × ${{ $adultPrice }}</span>
                                                 <span class="float-end">${{ $adultSubtotal }}</span>
+                                            </p>
+                                        @endif
+                                        @if($pendingGyraCount > 0)
+                                            <p style="margin-bottom: 8px; font-size: 14px;">
+                                                <span>{{ $pendingGyraCount }} GYRA affiliated × ${{ $gyraPriceDisplay }}</span>
+                                                <span class="float-end">${{ $pendingGyraSubtotal }}</span>
                                             </p>
                                         @endif
                                     @else

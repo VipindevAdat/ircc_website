@@ -53,7 +53,17 @@ class SettingController extends Controller
      */
     public function store(Request $request)
     {
-
+        // Price settings must be non-negative numbers. GYRA price may be blank (= GYRA pricing off).
+        $request->validate([
+            'adult_fee' => 'sometimes|required|numeric|min:0|max:100000',
+            'gyra_affiliated_price' => 'sometimes|nullable|numeric|min:0|max:100000',
+        ], [
+            'adult_fee.required' => 'Accompanying Adult Fee is required.',
+            'adult_fee.numeric' => 'Accompanying Adult Fee must be a number.',
+            'adult_fee.min' => 'Accompanying Adult Fee cannot be negative.',
+            'gyra_affiliated_price.numeric' => 'GYRA Affiliated Price must be a number.',
+            'gyra_affiliated_price.min' => 'GYRA Affiliated Price cannot be negative.',
+        ]);
 
         foreach ($request->except(['_token', 'platform']) as $key => $row) {
             Setting::where('code', $key)->update(['value' => $row]);

@@ -160,6 +160,7 @@ class ParticipantController extends Controller
         // Custom validation rules
         $rules = [
             'participants.*.role' => 'required|in:student,adult',
+            'participants.*.is_gyra_affiliated' => 'required|in:0,1',
             'participants.*.first_name' => 'required|string|max:255',
             'participants.*.last_name' => 'required|string|max:255',
             'participants.*.age' => 'nullable|integer|min:1|max:120',
@@ -376,6 +377,7 @@ class ParticipantController extends Controller
             $storedParticipant = Participant::create([
                 'type' => $type,
                 'role' => $role,
+                'is_gyra_affiliated' => (string) ($participant['is_gyra_affiliated'] ?? '') === '1',
                 'age' => isset($participant['age']) && $participant['age'] ? (int)$participant['age'] : null,
                 'email' => $participant['email'] ?? null,
                 'registration_id' => $user->id,

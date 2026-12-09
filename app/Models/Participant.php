@@ -9,9 +9,14 @@ class Participant extends Model
 {
     use HasFactory;
 
+    protected $casts = [
+        'is_gyra_affiliated' => 'boolean',
+    ];
+
     protected $fillable = [
         'type',
         'role', // 'student' or 'adult'
+        'is_gyra_affiliated', // null = unanswered, true/false; set on creation only
         'age', // Required for students
         'email', // Optional for students, required for adults
         'first_name',

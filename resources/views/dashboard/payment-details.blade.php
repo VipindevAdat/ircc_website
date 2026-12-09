@@ -107,94 +107,12 @@
                             <span class="float-end">${{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
                         </p>
                     @endif
-                    @php
-                        $studentCount = isset($payment_summary['studentCount']) ? (int)$payment_summary['studentCount'] : 0;
-                        $adultCount = isset($payment_summary['adultCount']) ? (int)$payment_summary['adultCount'] : 0;
-                        $studentPrice = $payment_summary['studentPrice'] ?? number_format((float) config('ircc.student_price_early', 150), 2);
-                        $studentPriceEarly = $payment_summary['studentPriceEarly'] ?? number_format((float) config('ircc.student_price_early', 150), 2);
-                        $studentPriceRegular = $payment_summary['studentPriceRegular'] ?? number_format((float) config('ircc.student_price_regular', 200), 2);
-                        $studentCountEarly = isset($payment_summary['pendingStudentCountEarly']) ? (int)$payment_summary['pendingStudentCountEarly'] : (isset($payment_summary['studentCountEarly']) ? (int)$payment_summary['studentCountEarly'] : 0);
-                        $studentCountRegular = isset($payment_summary['pendingStudentCountRegular']) ? (int)$payment_summary['pendingStudentCountRegular'] : (isset($payment_summary['studentCountRegular']) ? (int)$payment_summary['studentCountRegular'] : 0);
-                        $studentCount = $studentCountEarly + $studentCountRegular;
-                        $adultCount = isset($payment_summary['pendingAdultCount']) ? (int)$payment_summary['pendingAdultCount'] : $adultCount;
-                        $adultPrice = $payment_summary['adultPrice'] ?? '50.00';
-                        $studentSubtotal = isset($payment_summary['studentSubtotal']) ? $payment_summary['studentSubtotal'] : '0.00';
-                        $studentSubtotalEarly = $payment_summary['pendingStudentSubtotalEarly'] ?? ($payment_summary['studentSubtotalEarly'] ?? '0.00');
-                        $studentSubtotalRegular = $payment_summary['pendingStudentSubtotalRegular'] ?? ($payment_summary['studentSubtotalRegular'] ?? '0.00');
-                        $adultSubtotal = isset($payment_summary['pendingAdultSubtotal']) ? $payment_summary['pendingAdultSubtotal'] : (isset($payment_summary['adultSubtotal']) ? $payment_summary['adultSubtotal'] : '0.00');
-                    @endphp
-                    
-                    @if($studentCount > 0 || $adultCount > 0)
-                        <p style="font-size: 16px; margin-bottom: 10px; font-weight: bold;">
-                            <span>Pricing Breakdown</span>
-                        </p>
-                        @if($studentCountEarly > 0)
-                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                <span>{{ $studentCountEarly }} Student{{ $studentCountEarly > 1 ? 's' : '' }} (Early) × ${{ $studentPriceEarly }}</span>
-                                <span class="float-end">${{ $studentSubtotalEarly }}</span>
-                            </p>
-                        @endif
-                        @if($studentCountRegular > 0)
-                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                <span>{{ $studentCountRegular }} Student{{ $studentCountRegular > 1 ? 's' : '' }} (Regular) × ${{ $studentPriceRegular }}</span>
-                                <span class="float-end">${{ $studentSubtotalRegular }}</span>
-                            </p>
-                        @endif
-                        @if($adultCount > 0)
-                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                <span>{{ $adultCount }} Adult{{ $adultCount > 1 ? 's' : '' }} × ${{ $adultPrice }}</span>
-                                <span class="float-end">${{ $adultSubtotal }}</span>
-                            </p>
-                        @endif
-                    @else
-                        <p style="font-size: 16px; margin-bottom: 15px">
-                            <span>Amount Per Participant</span>
-                            <span class="float-end">${{ $payment_summary['amountPerHead'] ?? '0.00' }}</span>
-                        </p>
-                    @endif
-                    
-                    @if($participantCount>0)
-                        <p style="margin-top: 10px;">
-                            <span>Total Participants</span>
-                            <span id="participant-count" class="float-end">{{ $participantCount }}</span>
-                        </p>
-                        @php $pendingCount=$participantCount - $paidParticipantCount;@endphp
-                        @if($pendingCount>0)
-                            <p style="margin: 0;">
-                                <span>Payment Pending For</span>
-                                <span id="pending-participant-count" class="float-end">{{ $participantCount - $paidParticipantCount }}</span>
-                            </p>
-                        @endif
-                    @endif
-                    @if($payments->isEmpty())
-                        <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                        @if(isset($payment_summary['paidAmount']) && (float)str_replace(',', '', $payment_summary['paidAmount']) > 0)
-                            <p style="margin: 0; font-size: 16px;">
-                                <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                                <span class="float-end"> ${{ $payment_summary['paidAmount'] }}</span>
-                            </p>
-                            <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                        @endif
-                        <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
-                            <span>Total Amount Payable</span>
-                            <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
-                        </p>
-                    @else
-                        <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                        @if(isset($payment_summary['paidAmount']) && (float)str_replace(',', '', $payment_summary['paidAmount']) > 0)
-                            <p style="margin: 0; font-size: 16px;">
-                                <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                                <span class="float-end"> ${{ $payment_summary['paidAmount'] }}</span>
-                            </p>
-                            <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                        @endif
-                        @if(isset($payment_summary['amountPayable']) && (float)str_replace(',', '', $payment_summary['amountPayable']) > 0)
-                            <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
-                                <span>Total Amount Payable</span>
-                                <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
-                            </p>
-                        @endif
-                    @endif
+                    <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
+                    <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
+                        <span>Total Amount Payable</span>
+                        <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
+                    </p>
+                    {{-- Pricing breakdown is shown only on the Make Payment page --}}
 
                     <!-- Givebutter Fee Information Image + Important Notice -->
                     @if(isset($payment_summary['amountPayable']) && (float)str_replace(',', '', $payment_summary['amountPayable']) > 0)

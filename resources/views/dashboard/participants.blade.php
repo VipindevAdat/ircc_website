@@ -102,31 +102,80 @@
         color: white !important;
     }
     
-    /* Custom column widths for better layout */
-    @media (min-width: 992px) {
-        .col-lg-2-5 {
-            flex: 0 0 20.833333%;
-            max-width: 20.833333%;
-        }
+    /* Participant rows: one card per participant, fields on a fixed grid */
+    .participant-form-fields { counter-reset: participant; }
+
+    .participant-card {
+        counter-increment: participant;
+        position: relative;
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 12px;
+        padding: 18px 20px 6px;
+        margin-bottom: 16px;
     }
-    
+
+    .participant-card::before {
+        content: "Participant " counter(participant);
+        display: inline-block;
+        margin-bottom: 14px;
+        padding: 3px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .3px;
+        text-transform: uppercase;
+        color: #F15B43;
+        background: #fef0ed;
+        border-radius: 20px;
+    }
+
+    .participant-card-fields {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 16px;
+        row-gap: 4px;
+        align-items: start;
+    }
+
+    .participant-card-fields .form-group { margin-bottom: 12px; min-width: 0; }
+
+    .participant-card-fields label {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 20px;
+        height: 20px;
+    }
+
+    .participant-card .field-hint {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: #777;
+    }
+
+    .participant-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 26px; /* line up with inputs (label height 20px + 6px gap) */
+    }
+
+    .participant-actions .add-more-participant { margin-top: 0; }
+    .participant-actions .btn-add { flex: 0 0 42px; }
+
+    .participant-age-warning { margin-bottom: 14px; }
+
     @media (max-width: 991px) {
-        .participant-form-fields .col-md-2,
-        .participant-form-fields .col-md-3 {
-            margin-bottom: 1rem;
-        }
-        
-        .add-more-participant {
-            margin-top: 0;
-            width: 100%;
-            margin-bottom: 1rem;
-        }
+        .participant-card-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .participant-actions .add-more-participant { width: 42px; margin-bottom: 0; }
     }
-    
-    @media (max-width: 768px) {
-        .participant-form-fields .form-group {
-            margin-bottom: 1.25rem;
-        }
+
+    @media (max-width: 575px) {
+        .participant-card { padding: 16px 14px 4px; }
+        .participant-card-fields { grid-template-columns: minmax(0, 1fr); }
+        .participant-actions { margin-top: 0; justify-content: flex-start; }
     }
 </style>
 <div class="donate-section">
@@ -303,59 +352,68 @@
                                     </div>
                                 </div>
                                 <div class="col-md-12 participant-form-fields" id="participant-fields">
-                                    <div class="row g-3">
-
-                                        <div class="col-lg-2 col-md-3 col-sm-6 col-12 form-group">
-                                            <label for="role0">Role <span class="text-danger">*</span></label>
-                                            <select name="participants[0][role]" class="form-control-select w-100 paricipant-input participant-role" id="role0" data-index="0" required>
-                                                <option value="">Select Role</option>
-                                                <option value="student">Student Participant</option>
-                                                <option value="adult">Adult Attendee</option>
-                                            </select>
-                                            <span class="form-validation role0"></span>
+                                    <div class="participant-card">
+                                        <div class="participant-card-fields">
+                                            <div class="form-group">
+                                                <label for="role0">Role <span class="text-danger">*</span></label>
+                                                <select name="participants[0][role]" class="form-control-select w-100 paricipant-input participant-role" id="role0" data-index="0" required>
+                                                    <option value="">Select Role</option>
+                                                    <option value="student">Student Participant</option>
+                                                    <option value="adult">Adult Attendee</option>
+                                                </select>
+                                                <span class="form-validation role0"></span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="gyra0">Affiliated with GYRA? <span class="text-danger">*</span></label>
+                                                <select name="participants[0][is_gyra_affiliated]" class="form-control-select w-100 paricipant-input participant-gyra" id="gyra0" data-index="0" required>
+                                                    <option value="">Select</option>
+                                                    <option value="1">Yes</option>
+                                                    <option value="0">No</option>
+                                                </select>
+                                                <span class="form-validation gyra0"></span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="first_name0">First Name <span class="text-danger">*</span></label>
+                                                <input type="text" name="participants[0][first_name]" class="form-control paricipant-input" id="first_name0" required>
+                                                <span class="form-validation first_name0"></span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="last_name0">Last Name <span class="text-danger">*</span></label>
+                                                <input type="text" name="participants[0][last_name]" class="form-control paricipant-input" id="last_name0" required>
+                                                <span class="form-validation last_name0"></span>
+                                            </div>
+                                            <div class="form-group" id="age_field0" style="display: none;">
+                                                <label for="age0" id="age_label0">Age <span class="text-danger">*</span></label>
+                                                <input type="number" name="participants[0][age]" class="form-control paricipant-input participant-age" id="age0" data-index="0" min="1" max="120" placeholder="Age">
+                                                <small class="field-hint">As on June 6th, 2026</small>
+                                                <span class="form-validation age0"></span>
+                                            </div>
+                                            <div class="form-group" id="email_field0" style="display: none;">
+                                                <label for="email0" id="email_label0">Email</label>
+                                                <input type="email" name="participants[0][email]" class="form-control paricipant-input participant-email" id="email0" data-index="0" placeholder="Email (optional)">
+                                                <span class="form-validation email0"></span>
+                                            </div>
+                                            <div class="form-group" id="class_field0">
+                                                <label for="class0" id="class_label0">Class</label>
+                                                <select name="participants[0][class]" class="form-control-select w-100 paricipant-input class_field0" id="class0">
+                                                    <option value="" disabled selected>Select Class</option>
+                                                    @for ($j = 1; $j <= 12; ++$j)
+                                                        <option value="{{ $j }}">{{ $j }}</option>
+                                                    @endfor
+                                                    <option value="Others/ Special Schools">Others/ Special Schools</option>
+                                                </select>
+                                                <span class="form-validation class0"></span>
+                                            </div>
+                                            <div class="participant-actions">
+                                                <button type="button"  id="add-more-participant" class="btn btn-add add-more-participant">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
                                         </div>
-                                        <div class="col-lg-2-5 col-md-3 col-sm-6 col-12 form-group">
-                                            <label for="first_name0">First Name <span class="text-danger">*</span></label>
-                                            <input type="text" name="participants[0][first_name]" class="form-control paricipant-input" id="first_name0" required>
-                                            <span class="form-validation first_name0"></span>
-                                        </div>
-                                        <div class="col-lg-2-5 col-md-3 col-sm-6 col-12 form-group">
-                                            <label for="last_name0">Last Name <span class="text-danger">*</span></label>
-                                            <input type="text" name="participants[0][last_name]" class="form-control paricipant-input" id="last_name0" required>
-                                            <span class="form-validation last_name0"></span>
-                                        </div>
-                                        <div class="col-lg-2 col-md-3 col-sm-6 col-12 form-group" id="age_field0" style="display: none;">
-                                            <label for="age0" id="age_label0">Age <span class="text-danger">*</span> <span style="font-weight: normal; color: #666; font-size: 0.85em;">(as on June 6th, 2026)</span></label>
-                                            <input type="number" name="participants[0][age]" class="form-control paricipant-input participant-age" id="age0" data-index="0" min="1" max="120" placeholder="Age">
-                                            <span class="form-validation age0"></span>
-                                        </div>
-                                        <div class="col-lg-2-5 col-md-3 col-sm-6 col-12 form-group" id="email_field0" style="display: none;">
-                                            <label for="email0" id="email_label0">Email</label>
-                                            <input type="email" name="participants[0][email]" class="form-control paricipant-input participant-email" id="email0" data-index="0" placeholder="Email (optional)">
-                                            <span class="form-validation email0"></span>
-                                        </div>
-                                        <div class="col-lg-2 col-md-3 col-sm-6 col-12 form-group" id="class_field0">
-                                            <label for="class0" id="class_label0">Class</label>
-                                            <select name="participants[0][class]" class="form-control-select w-100 paricipant-input class_field0" id="class0">
-                                                <option value="" disabled selected>Select Class</option>
-                                                @for ($i = 1; $i <= 12; ++$i)
-                                                    <option value="{{ $i }}">{{ $i }}</option>
-                                                @endfor
-                                                <option value="Others/ Special Schools">Others/ Special Schools</option>
-                                            </select>
-                                            <span class="form-validation class0"></span>
-                                        </div>
-                                       
-                                        <div class="col-lg-1 col-md-1 col-sm-12 col-12 form-group d-flex align-items-end">
-                                            <button type="button" id="add-more-participant" class="btn btn-add add-more-participant">
-                                                <i class="fas fa-plus"></i>
-                                            </button>
-                                        </div>
-                                       
-                                        <div class="col-md-12 mb-3" id="age_warning0" style="display: none;">
+                                        <div class="participant-age-warning" id="age_warning0" style="display: none;">
                                             <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                                                 <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                                                <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                                                    <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
                                             </div>
                                         </div>
                                     </div>
@@ -413,95 +471,12 @@
                                             <span class="float-end">${{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
                                         </p>
                                     @endif
-                                    @php
-                                        $studentCount = isset($payment_summary['studentCount']) ? (int)$payment_summary['studentCount'] : 0;
-                                        $adultCount = isset($payment_summary['adultCount']) ? (int)$payment_summary['adultCount'] : 0;
-                                        $studentPrice = $payment_summary['studentPrice'] ?? number_format((float) config('ircc.student_price_early', 150), 2);
-                                        $studentPriceEarly = $payment_summary['studentPriceEarly'] ?? number_format((float) config('ircc.student_price_early', 150), 2);
-                                        $studentPriceRegular = $payment_summary['studentPriceRegular'] ?? number_format((float) config('ircc.student_price_regular', 200), 2);
-                                        $studentCountEarly = isset($payment_summary['pendingStudentCountEarly']) ? (int)$payment_summary['pendingStudentCountEarly'] : (isset($payment_summary['studentCountEarly']) ? (int)$payment_summary['studentCountEarly'] : 0);
-                                        $studentCountRegular = isset($payment_summary['pendingStudentCountRegular']) ? (int)$payment_summary['pendingStudentCountRegular'] : (isset($payment_summary['studentCountRegular']) ? (int)$payment_summary['studentCountRegular'] : 0);
-                                        $studentCount = $studentCountEarly + $studentCountRegular;
-                                        $adultCount = isset($payment_summary['pendingAdultCount']) ? (int)$payment_summary['pendingAdultCount'] : $adultCount;
-                                        $adultPrice = $payment_summary['adultPrice'] ?? '50.00';
-                                        $studentSubtotal = isset($payment_summary['studentSubtotal']) ? $payment_summary['studentSubtotal'] : '0.00';
-                                        $studentSubtotalEarly = $payment_summary['pendingStudentSubtotalEarly'] ?? ($payment_summary['studentSubtotalEarly'] ?? '0.00');
-                                        $studentSubtotalRegular = $payment_summary['pendingStudentSubtotalRegular'] ?? ($payment_summary['studentSubtotalRegular'] ?? '0.00');
-                                        $adultSubtotal = isset($payment_summary['pendingAdultSubtotal']) ? $payment_summary['pendingAdultSubtotal'] : (isset($payment_summary['adultSubtotal']) ? $payment_summary['adultSubtotal'] : '0.00');
-                                    @endphp
-                                    
-                                    @if($studentCount > 0 || $adultCount > 0)
-                                        <p style="font-size: 16px; margin-bottom: 10px; font-weight: bold;">
-                                            <span>Pricing Breakdown</span>
-                                        </p>
-                                        @if($studentCountEarly > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $studentCountEarly }} Student{{ $studentCountEarly > 1 ? 's' : '' }} (Early) × ${{ $studentPriceEarly }}</span>
-                                                <span class="float-end">${{ $studentSubtotalEarly }}</span>
-                                            </p>
-                                        @endif
-                                        @if($studentCountRegular > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $studentCountRegular }} Student{{ $studentCountRegular > 1 ? 's' : '' }} (Regular) × ${{ $studentPriceRegular }}</span>
-                                                <span class="float-end">${{ $studentSubtotalRegular }}</span>
-                                            </p>
-                                        @endif
-                                        @if($adultCount > 0)
-                                            <p style="margin-bottom: 8px; font-size: 14px;">
-                                                <span>{{ $adultCount }} Adult{{ $adultCount > 1 ? 's' : '' }} × ${{ $adultPrice }}</span>
-                                                <span class="float-end">${{ $adultSubtotal }}</span>
-                                            </p>
-                                        @endif
-                                    @else
-                                        <p style="font-size: 16px; margin-bottom: 15px">
-                                            <span>Amount Per Participant</span>
-                                            <span class="float-end">${{ $payment_summary['amountPerHead'] ?? '0.00' }}</span>
-                                        </p>
-                                    @endif
-                                    
-                                    @if($participantCount>0)
-                                        <p style="margin-top: 10px;">
-                                            <span>Total Participants</span>
-                                            <span id="participant-count" class="float-end">{{ $participantCount }}</span>
-                                        </p>
-                                        @php $pendingCount=$participantCount - $paidParticipantCount;@endphp
-                                        @if($pendingCount>0)
-                                            <p style="margin: 0;">
-                                                <span>Payment Pending For</span>
-                                                <span id="pending-participant-count" class="float-end">{{ $participantCount - $paidParticipantCount }}</span>
-                                            </p>
-                                        @endif
-                                    @endif
-                                    
-                                    @if($payments->isEmpty())
-                                        <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                                        @if(isset($payment_summary['paidAmount']) && (float)str_replace(',', '', $payment_summary['paidAmount']) > 0)
-                                            <p style="margin: 0; font-size: 16px;">
-                                                <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                                                <span class="float-end"> ${{ $payment_summary['paidAmount'] }}</span>
-                                            </p>
-                                            <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                                        @endif
-                                        <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
-                                            <span>Total Amount Payable</span>
-                                            <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
-                                        </p>
-                                    @else
-                                        <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                                        @if(isset($payment_summary['paidAmount']) && (float)str_replace(',', '', $payment_summary['paidAmount']) > 0)
-                                            <p style="margin: 0; font-size: 16px;">
-                                                <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                                                <span class="float-end"> ${{ $payment_summary['paidAmount'] }}</span>
-                                            </p>
-                                            <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
-                                        @endif
-                                        @if(isset($payment_summary['amountPayable']) && (float)str_replace(',', '', $payment_summary['amountPayable']) > 0)
-                                            <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
-                                                <span>Total Amount Payable</span>
-                                                <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
-                                            </p>
-                                        @endif
-                                    @endif
+                                    <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
+                                    <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
+                                        <span>Total Amount Payable</span>
+                                        <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
+                                    </p>
+                                    {{-- Pricing breakdown is shown only on the Make Payment page --}}
 
                                     <div class="d-flex justify-content-end align-items-center mt-3">
                                         <a href="javascript:void(0);" class="dynamic-link button-round reg_register make_payment"
@@ -691,7 +666,6 @@
             // Recalculate pricing and check for adult requirement
             // This will also update age warnings based on total adult count
             checkAdultRequirement();
-            updatePricingSummary();
         });
         
         // Helper function to count total adults (existing + in form)
@@ -747,7 +721,6 @@
                 $('#age_warning' + index).hide();
             }
             
-            updatePricingSummary();
         });
         
         // Check if adult attendee is required (any student < 12)
@@ -826,58 +799,6 @@
             return { requiresAdult, studentCount, adultCount: totalAdultCount };
         }
         
-        // Update pricing summary dynamically
-        function updatePricingSummary() {
-            let studentCount = 0;
-            let adultCount = 0;
-            
-            $('.participant-role').each(function() {
-                const role = $(this).val();
-                if (role === 'student') {
-                    studentCount++;
-                } else if (role === 'adult') {
-                    adultCount++;
-                }
-            });
-            
-            const studentPrice = {{ (float) str_replace(',', '', $payment_summary['studentPrice'] ?? '150.00') }};
-            const adultPrice = {{ $adultFee ?? 50 }};
-            const studentTotal = studentCount * studentPrice;
-            const adultTotal = adultCount * adultPrice;
-            const grandTotal = studentTotal + adultTotal;
-            
-            // Update pricing display if element exists
-            if ($('#pricing-summary').length === 0) {
-                $('#participant-fields').after(`
-                    <div class="col-md-12 mt-3 mb-3" id="pricing-summary">
-                        <div class="card" style="background-color: #f8f9fa; padding: 15px;">
-                            <h5 style="margin-bottom: 15px;">Pricing Summary</h5>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <p style="margin-bottom: 5px;">Student Participants: <span id="student-count">0</span> × $<span id="student-price">${studentPrice}</span></p>
-                                    <p style="margin-bottom: 5px;">Adult Attendees: <span id="adult-count">0</span> × $<span id="adult-price">{{ $adultFee ?? 50 }}</span></p>
-                                </div>
-                                <div class="col-md-6 text-end">
-                                    <p style="margin-bottom: 5px;"><strong>Subtotal (Students):</strong> $<span id="student-total">0.00</span></p>
-                                    <p style="margin-bottom: 5px;"><strong>Subtotal (Adults):</strong> $<span id="adult-total">0.00</span></p>
-                                    <hr>
-                                    <p style="margin-bottom: 0; font-size: 18px;"><strong>Total:</strong> $<span id="grand-total">0.00</span></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `);
-            }
-            
-            $('#student-count').text(studentCount);
-            $('#adult-count').text(adultCount);
-            $('#student-total').text(studentTotal.toFixed(2));
-            $('#adult-total').text(adultTotal.toFixed(2));
-            $('#grand-total').text(grandTotal.toFixed(2));
-        }
-        
-        // Initialize pricing summary on page load
-        updatePricingSummary();
         
         // Initialize field visibility for the first participant row on page load
         $(document).ready(function() {
@@ -1066,57 +987,69 @@
                     if (participantCount+1 < maxParticipants) {
                         const newIndex = participantCount + 1;
                         const newParticipantDiv = $(`
-                                <div class="row g-3 ajax-div">
-                                    <div class="col-lg-2 col-md-3 col-sm-6 col-12 form-group">
-                                        <label for="role${newIndex}">Role <span class="text-danger">*</span></label>
-                                        <select name="participants[${newIndex}][role]" class="form-control-select w-100 paricipant-input participant-role" id="role${newIndex}" data-index="${newIndex}" required>
-                                            <option value="">Select Role</option>
-                                            <option value="student">Student Participant</option>
-                                            <option value="adult">Adult Attendee</option>
-                                        </select>
-                                        <span class="form-validation role${newIndex}"></span>
+                                <div class="participant-card ajax-div">
+                                    <div class="participant-card-fields">
+                                        <div class="form-group">
+                                            <label for="role${newIndex}">Role <span class="text-danger">*</span></label>
+                                            <select name="participants[${newIndex}][role]" class="form-control-select w-100 paricipant-input participant-role" id="role${newIndex}" data-index="${newIndex}" required>
+                                                <option value="">Select Role</option>
+                                                <option value="student">Student Participant</option>
+                                                <option value="adult">Adult Attendee</option>
+                                            </select>
+                                            <span class="form-validation role${newIndex}"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="gyra${newIndex}">Affiliated with GYRA? <span class="text-danger">*</span></label>
+                                            <select name="participants[${newIndex}][is_gyra_affiliated]" class="form-control-select w-100 paricipant-input participant-gyra" id="gyra${newIndex}" data-index="${newIndex}" required>
+                                                <option value="">Select</option>
+                                                <option value="1">Yes</option>
+                                                <option value="0">No</option>
+                                            </select>
+                                            <span class="form-validation gyra${newIndex}"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="first_name${newIndex}">First Name <span class="text-danger">*</span></label>
+                                            <input type="text" name="participants[${newIndex}][first_name]" class="form-control paricipant-input" id="first_name${newIndex}" required>
+                                            <span class="form-validation first_name${newIndex}"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="last_name${newIndex}">Last Name <span class="text-danger">*</span></label>
+                                            <input type="text" name="participants[${newIndex}][last_name]" class="form-control paricipant-input" id="last_name${newIndex}" required>
+                                            <span class="form-validation last_name${newIndex}"></span>
+                                        </div>
+                                        <div class="form-group" id="age_field${newIndex}" style="display: none;">
+                                            <label for="age${newIndex}" id="age_label${newIndex}">Age <span class="text-danger">*</span></label>
+                                            <input type="number" name="participants[${newIndex}][age]" class="form-control paricipant-input participant-age" id="age${newIndex}" data-index="${newIndex}" min="1" max="120" placeholder="Age">
+                                            <small class="field-hint">As on June 6th, 2026</small>
+                                            <span class="form-validation age${newIndex}"></span>
+                                        </div>
+                                        <div class="form-group" id="email_field${newIndex}" style="display: none;">
+                                            <label for="email${newIndex}" id="email_label${newIndex}">Email</label>
+                                            <input type="email" name="participants[${newIndex}][email]" class="form-control paricipant-input participant-email" id="email${newIndex}" data-index="${newIndex}" placeholder="Email (optional)">
+                                            <span class="form-validation email${newIndex}"></span>
+                                        </div>
+                                        <div class="form-group" id="class_field${newIndex}">
+                                            <label for="class${newIndex}" id="class_label${newIndex}">Class</label>
+                                            <select name="participants[${newIndex}][class]" class="form-control-select w-100 paricipant-input class_field${newIndex}" id="class${newIndex}">
+                                                <option value="" disabled selected>Select Class</option>
+                                                @for ($j = 1; $j <= 12; ++$j)
+                                                    <option value="{{ $j }}">{{ $j }}</option>
+                                                @endfor
+                                                <option value="Others/ Special Schools">Others/ Special Schools</option>
+                                            </select>
+                                            <span class="form-validation class${newIndex}"></span>
+                                        </div>
+                                        <div class="participant-actions">
+                                            <a class="remove-btn" title="Remove participant"><i class="fas fa-trash-alt" style="color:red; cursor: pointer; font-size: 18px;"></i></a>
+                                            <button type="button" class="btn btn-add add-more-participant">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div class="col-lg-2-5 col-md-3 col-sm-6 col-12 form-group">
-                                        <label for="first_name${newIndex}">First Name <span class="text-danger">*</span></label>
-                                        <input type="text" name="participants[${newIndex}][first_name]" class="form-control paricipant-input" id="first_name${newIndex}" required>
-                                        <span class="form-validation first_name${newIndex}"></span>
-                                    </div>
-                                    <div class="col-lg-2-5 col-md-3 col-sm-6 col-12 form-group">
-                                        <label for="last_name${newIndex}">Last Name <span class="text-danger">*</span></label>
-                                        <input type="text" name="participants[${newIndex}][last_name]" class="form-control paricipant-input" id="last_name${newIndex}" required>
-                                        <span class="form-validation last_name${newIndex}"></span>
-                                    </div>
-                                    <div class="col-lg-2 col-md-3 col-sm-6 col-12 form-group" id="age_field${newIndex}" style="display: none;">
-                                        <label for="age${newIndex}" id="age_label${newIndex}">Age <span class="text-danger">*</span> <span style="font-weight: normal; color: #666; font-size: 0.85em;">(as on June 6th, 2026)</span></label>
-                                        <input type="number" name="participants[${newIndex}][age]" class="form-control paricipant-input participant-age" id="age${newIndex}" data-index="${newIndex}" min="1" max="120" placeholder="Age">
-                                        <span class="form-validation age${newIndex}"></span>
-                                    </div>
-                                    <div class="col-lg-2-5 col-md-3 col-sm-6 col-12 form-group" id="email_field${newIndex}" style="display: none;">
-                                        <label for="email${newIndex}" id="email_label${newIndex}">Email</label>
-                                        <input type="email" name="participants[${newIndex}][email]" class="form-control paricipant-input participant-email" id="email${newIndex}" data-index="${newIndex}" placeholder="Email (optional)">
-                                        <span class="form-validation email${newIndex}"></span>
-                                    </div>
-                                    <div class="col-lg-2 col-md-3 col-sm-6 col-12 form-group" id="class_field${newIndex}">
-                                        <label for="class${newIndex}" id="class_label${newIndex}">Class</label>
-                                        <select name="participants[${newIndex}][class]" class="form-control-select w-100 paricipant-input class_field${newIndex}" id="class${newIndex}">
-                                            <option value="" disabled selected>Select Class</option>
-                                            @for ($i = 1; $i <= 12; ++$i)
-                                            <option value="{{ $i }}">{{ $i }}</option>
-                                            @endfor
-                                            <option value="Others/ Special Schools">Others/ Special Schools</option>
-                                        </select>
-                                        <span class="form-validation class${newIndex}"></span>
-                                    </div>
-                                    <div class="col-lg-1 col-md-1 col-sm-12 col-12 form-group d-flex align-items-end">
-                                        <a class="remove-btn" style="margin-right: 10px;"><i class="fas fa-trash-alt" style="color:red; cursor: pointer; font-size: 18px;"></i></a>
-                                        <button type="button" class="btn btn-add add-more-participant">
-                                            <i class="fas fa-plus"></i>
-                                        </button>
-                                    </div>
-                                    <div class="col-md-12 mb-3" id="age_warning${newIndex}" style="display: none;">
+                                    <div class="participant-age-warning" id="age_warning${newIndex}" style="display: none;">
                                         <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                                             <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                                            <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                                                <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
                                         </div>
                                     </div>
                                 </div>
