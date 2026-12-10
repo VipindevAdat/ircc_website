@@ -227,12 +227,12 @@ section.about-message-cochair blockquote.about-cochair-quote p {
 				<div class="row align-items-end">
 					<div class="col-lg-6">
 						<div class="sub-title">Who We Are</div>
-						<h2 style="font-size: 44px;"> International Research Conference<br>for Children 2026</h2>
+						<h2 style="font-size: 44px;"> International Research Conference<br>for Children 2027</h2>
 					</div>
 					<div class="col-lg-6">
 						<div class="section-disc">
 							<!-- <p style="text-align: justify;">In collaboration with the Global Young Researchers’ Academy (GYRA), along with Stem4Girls is joining hands with MANCA in organising the International Research Conference for Children 2026 (IRCC'26) atIndia Community Center (ICC), Milpitas,California, USA. </p> -->
-                     <p>The Global Young Researchers' Academy (GYRA) along with Stem4Girls is joining hands with MANCA in organising the International Research Conference for Children 2026 (IRCC'26) at India Community Center (ICC), Milpitas, California, USA. </p>
+                     <p>The Global Young Researchers' Academy (GYRA) is joining hands with Stem4Girls in organising the International Research Conference for Children 2027 (IRCC'27) at Bhaskareeyam Convention Centre, Kochi, Kerala, India </p>
 							<p>The conference serves as an international platform, bringing together student  researchers at the school level, teachers, parents, administrators and wel wishers worldwide.</p>
 						</div>
 					</div>
@@ -317,17 +317,17 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                   <div class="testimonial-item text-center pb-0 mb-0">
                      <div class="testimonial-content">
                         <figure class="testimonial-img">
-                           <img src="{{ $convenerPortraitUrl }}" alt="Devi Gireesh, Convener" width="100" height="100" loading="eager" decoding="async">
+                           <img src="{{ $convenerPortraitUrl }}" alt="Renjitha CS, Convener" width="100" height="100" loading="eager" decoding="async">
                         </figure>
-                        <h3>Devi Gireesh</h3>
+                        <h3>Renjitha CS</h3>
                         <h5 class="mb-1">Convener</h5>
-                        <h5 class="mb-5">International Research Conference for Children (IRCC)</h5>
-                        <h5 class="mb-3">Welcome to IRCC'26</h5>
-                        <p class="mb-3">I am excited to welcome you all to the International Research Conference for Children-2026 (IRCC-26) at India Community Center Milpitas, CA, USA. The partnership of STEM4Girls and MANCA with GYRA in organizing IRCC-26 has added extra momentum making this event a remarkable accomplishment, first time in the United States. The collaboration of STEM4Girls and MANCA with GYRA in organizing IRCC-26 has been instrumental in launching IRCC in the United States, after three successful editions.</p>
+                        <h5 class="mb-5">International Research Conference for Children (IRCC) 2027</h5>
+                        <h5 class="mb-3">Welcome to IRCC'27</h5>
+                        <p class="mb-3">I am excited to welcome you all to the International Research Conference for Children-2027 (IRCC-27) at Bhaskareeyam Convention Centre, Kochi, Kerala, India. The partnership of STEM4Girls with GYRA in organizing IRCC-27 has added extra momentum making this event a remarkable accomplishment, possibly one of the largest gathering of school students presenting their research work.</p>
                         <p class="mb-3">IRCC emerged as an international platform that brings together school-level student researchers, scientists, educators, parents, administrators, and stakeholders from around the world. Importantly, the conference features a distinguished keynote address by a Nobel laureate, keynote lectures by renowned scientists, plenary sessions, and featured talks by internationally established researchers.</p>
                         <p class="mb-3">IRCC is a multidisciplinary platform that unfastens disciplinary barriers, enabling free exchange of ideas across all areas of research. Simply, no barriers to your research. IRCC provides student researchers with immense opportunities to showcase their research findings and innovative ideas through platform presentations and posters along with competing for various prestigious awards.</p>
                         <p class="mb-3">Importantly, IRCC welcomes participation from students at the elementary, middle school, and high school levels. Also, student researchers gain invaluable opportunities to interact with reputed scientists and to be motivated by a vibrant, collaborative peer network.</p>
-                        <p class="mb-3">Aligning with IRCC mission, this two-day international conference creates a unique forum with more than 500 student researchers and 10 internationally reputed speakers. I, being the convener of IRCC, find this opportunity to cordially welcome all the next-gen scientists to explore with keen enthusiasm and deep scientific-temper to witness advanced scientific knowledge from global experts and to create collaborative network with your peers.</p>
+                        <p class="mb-3">Aligning with IRCC mission, this three-day international conference creates a unique forum with more than 2000 student researchers and 20 internationally reputed speakers. I, being the convener of IRCC, find this opportunity to cordially welcome all the next-gen scientists to explore with keen enthusiasm and deep scientific-temper to witness advanced scientific knowledge from global experts and to create collaborative network with your peers.</p>
                         <p class="mb-0">I am delighted to welcome you all to IRCC.</p>
                      </div>
                   </div>
@@ -348,9 +348,9 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                   <div class="testimonial-item text-center pb-0 mb-0">
                      <div class="testimonial-content">
                         <figure class="testimonial-img">
-                           <img src="{{ $coChairPortraitUrl }}" alt="Padmapriya Palottu, Conference Co-Chair" width="100" height="100" loading="lazy" decoding="async">
+                           <img src="{{ $coChairPortraitUrl }}" alt="Dr. Ramachandran Thekkedath, Conference Co-Chair" width="100" height="100" loading="lazy" decoding="async">
                         </figure>
-                        <h3>Padmapriya Palottu</h3>
+                        <h3>Dr. Ramachandran Thekkedath</h3>
                         <h5 class="mb-1">Co-Chair</h5>
                         <h5 class="mb-5">International Research Conference for Children (IRCC)</h5>
                         <h5 class="mb-3">Dear Budding Researchers,</h5>
@@ -362,7 +362,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                         </blockquote>
                         <p class="mb-3">I strongly encourage you to keep pursuing your research interests and utilize the networks to build collaborations and grow as future researchers.</p>
                         <p class="mb-3">Finally, I want to express my heartfelt appreciation to you, the student researchers, for your enthusiasm, hard work, and dedication to advancing knowledge and making a positive impact. Your contributions are a testament to your potential and the bright future you hold.</p>
-                        <p class="mb-0">I eagerly look forward to witnessing your presentations, hearing your insights, and cheering you on as you embark on this exciting academic journey at IRCC'26.</p>
+                        <p class="mb-0">I eagerly look forward to witnessing your presentations, hearing your insights, and cheering you on as you embark on this exciting academic journey at IRCC'27.</p>
                      </div>
                   </div>
                </div>
@@ -389,11 +389,11 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                         <h5 class="mb-5">Global Young Researchers’ Academy (GYRA), Oregon, USA.</h5>
 
                         <h5 style="margin-bottom:20px;">Greetings from the GYRA Global and IRCC organizing team!</h5>
-                        <p>I am deeply privileged and honored to welcome you all to the International Research Conference for Children 2026 (IRCC'26) on behalf of the organizing committee. The partnership of GYRA with STEM4girls, in organizing IRCC'26 has added extra momentum making this event a remarkable accomplishment. Also, I appreciate the invaluable support and efforts by the MANCA team ,California  for the success of IRCC'26.</p>
+                        <p>I am deeply privileged and honored to welcome you all to the International Research Conference for Children 2027 (IRCC'27) on behalf of the organizing committee. The partnership of GYRA with STEM4girls, in organizing IRCC'26 has added extra momentum making this event a remarkable accomplishment.</p>
                         <p>IRCC serves as an international platform that brings together the children who are passionate about research at the school level. It provides an opportunity for students to showcase their research findings and engage in meaningful discussions with experts in the field. We are proud to offer a diverse program, which includes specific keynote, plenary, and featured lectures by internationally established scientists. In addition, the presentations by the school students give immense opportunities to share their research with a wider audience. Importantly, IRCC provides an ideal scientific platform for the children scientists to interact with reputed scientists and to establish collaborative network among their peer groups.</p>
-                        <p>Aligning with GYRA mission, this two day international conference creates a unique forum for the expansion of knowledge and experience.<h5> The conference comprises of 5 Keynote Presentations, 12 Plenary Talks, 3 Featured Talks and more than 100 Student Presentations and 2 Panel Discussions. The keynote and plenary talks would be accessible to all delegates at Venue 1.</h5> </p>
+                        <p>Aligning with GYRA mission, this two day international conference creates a unique forum for the expansion of knowledge and experience.</p>
                         <p>I, being the Global President of GYRA, find this opportunity to cordially welcome all the next-gen scientists to explore with keen enthusiasm and deep scientific-temper to witness advanced scientific knowledge from global experts and to create collaborative network with your peers. </p>
-                        <p>Looking forward to seeing you at IRCC'26. </p>
+                        <p>Looking forward to seeing you at IRCC'27. </p>
                      </div>
                   </div>
                </div>
@@ -402,6 +402,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
          </div>
       </div>
    </section>
+{{--
    <section class="home-event bg-light-grey">
       <div class="container">
          <div class="section-head text-center">
@@ -427,6 +428,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
          </div>
       </div>
    </section>
+--}}
    <section class="home-event bg-light-grey">
       <div class="container">
          <div class="section-head text-center">
@@ -497,6 +499,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                </div>
             </div>
          </div>
+        {{--
          <hr class="hr bg-secondary" />
          <div class="event-inner">
             <div class="row align-items-center">
@@ -561,6 +564,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                </div>
             </div>
          </div>
+        --}}
          <div class="event-inner">
             <div class="row align-items-center">
                <div class="col-lg-4 h-auto">
