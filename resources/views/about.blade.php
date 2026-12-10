@@ -317,7 +317,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                   <div class="testimonial-item text-center pb-0 mb-0">
                      <div class="testimonial-content">
                         <figure class="testimonial-img">
-                           <img src="{{ $convenerPortraitUrl }}" alt="Renjitha CS, Convener" width="100" height="100" loading="eager" decoding="async">
+                           <img src="{{ asset('front/images/user-img.png') }}" alt="Renjitha CS, Convener" width="100" height="100" loading="eager" decoding="async">
                         </figure>
                         <h3>Renjitha CS</h3>
                         <h5 class="mb-1">Convener</h5>
@@ -348,7 +348,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                   <div class="testimonial-item text-center pb-0 mb-0">
                      <div class="testimonial-content">
                         <figure class="testimonial-img">
-                           <img src="{{ $coChairPortraitUrl }}" alt="Dr. Ramachandran Thekkedath, Conference Co-Chair" width="100" height="100" loading="lazy" decoding="async">
+                           <img src="{{ asset('front/images/user-img.png') }}" alt="Dr. Ramachandran Thekkedath, Conference Co-Chair" width="100" height="100" loading="lazy" decoding="async">
                         </figure>
                         <h3>Dr. Ramachandran Thekkedath</h3>
                         <h5 class="mb-1">Co-Chair</h5>
@@ -642,6 +642,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                 </a>
                </figure>
             </div>
+            {{--
             <div class="client-item">
                <figure>
                 <a href="https://mancaonline.org" >
@@ -649,6 +650,7 @@ section.about-message-cochair blockquote.about-cochair-quote p {
                 </a>
                </figure>
             </div>
+            --}}
             <div class="client-item">
                <figure>
                   <a href="https://stem4girls.org" target="_blank" rel="noopener noreferrer">
