@@ -687,12 +687,10 @@ trait GivebutterHelper
             $user->refresh();
         }
 
-        $studentPriceEarly = (float) config('ircc.student_price_early', 150.00);
-        $studentPriceRegular = (float) config('ircc.student_price_regular', 200.00);
-        $regularStartsAt = Carbon::parse(
-            config('ircc.student_regular_pricing_starts_at', '2026-04-01 00:00:00'),
-            config('app.timezone')
-        );
+        // Student prices and the early/regular cutoff are admin settings (see App\Support\StudentPricing)
+        $studentPriceEarly = \App\Support\StudentPricing::early();
+        $studentPriceRegular = \App\Support\StudentPricing::regular();
+        $regularStartsAt = \App\Support\StudentPricing::regularStartsAt();
         // Default display price (used by UI text/labels).
         $studentPrice = Registration::studentUnitPriceForNewAccount();
         $adultPrice = (float) optional(Setting::where('code', 'adult_fee')->first())->value ?? 50.00; // Adult Attendee price (configurable)

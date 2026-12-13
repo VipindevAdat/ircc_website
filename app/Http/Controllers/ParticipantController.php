@@ -336,6 +336,7 @@ class ParticipantController extends Controller
             Participant::create([
                 'type' => 1, // Adult
                 'role' => 'adult',
+                'is_gyra_affiliated' => $user->is_gyra_affiliated, // account-level answer given at signup (null = unanswered)
                 'registration_id' => $user->id,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
@@ -377,7 +378,7 @@ class ParticipantController extends Controller
             $storedParticipant = Participant::create([
                 'type' => $type,
                 'role' => $role,
-                'is_gyra_affiliated' => (string) ($participant['is_gyra_affiliated'] ?? '') === '1',
+                'is_gyra_affiliated' => $this->resolveGyraAffiliation($participant, $user),
                 'age' => isset($participant['age']) && $participant['age'] ? (int)$participant['age'] : null,
                 'email' => $participant['email'] ?? null,
                 'registration_id' => $user->id,
@@ -490,6 +491,22 @@ class ParticipantController extends Controller
         ], 500);
     }
 }
+
+    /**
+     * GYRA flag for a new participant. If the participant is the account holder (same email),
+     * the answer given at signup wins over the form value, so it cannot be contradicted here.
+     * An unanswered account flag (null, older accounts) falls back to the submitted value.
+     */
+    private function resolveGyraAffiliation(array $participant, $user): bool
+    {
+        $email = strtolower(trim((string) ($participant['email'] ?? '')));
+        if ($email !== '' && $user->is_gyra_affiliated !== null
+            && $email === strtolower(trim((string) $user->email))) {
+            return (bool) $user->is_gyra_affiliated;
+        }
+
+        return (string) ($participant['is_gyra_affiliated'] ?? '') === '1';
+    }
 
     /**
      * Display the specified resource.

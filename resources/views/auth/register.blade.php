@@ -237,6 +237,20 @@
                                         @enderror
                                         <span class="form-validation" id="hear_about_us1"></span>
                                     </div>
+                                    <div class="col-lg-12 col-md-6 col-sm-6 col-12 form-group">
+                                        @php
+                                            $selectedGyra = old('is_gyra_affiliated', (($hearAboutUs ?? '') === 'GYRA' ? '1' : ''));
+                                        @endphp
+                                        <select class="form-control-registration" name="is_gyra_affiliated" id="is_gyra_affiliated" required style="width: 100%; padding: 10px 15px;">
+                                            <option value="">Affiliated with GYRA? *</option>
+                                            <option value="1" {{ (string) $selectedGyra === '1' ? 'selected' : '' }}>Yes</option>
+                                            <option value="0" {{ (string) $selectedGyra === '0' ? 'selected' : '' }}>No</option>
+                                        </select>
+                                        @error('is_gyra_affiliated')
+                                        <span class="form-validation" id="is_gyra_affiliated1">{{ $message }}</span>
+                                        @enderror
+                                        <span class="form-validation" id="is_gyra_affiliated1"></span>
+                                    </div>
                                     <div class="col-lg-12 col-md-6 col-sm-6 col-12 form-group" id="hear_about_other_field" style="display: none;">
                                         <input class="form-control-registration" type="text" name="hear_about_other" id="hear_about_other" placeholder="Please specify" value="{{ old('hear_about_other') }}">
                                         <span class="form-validation" id="hear_about_other1"></span>

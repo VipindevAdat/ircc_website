@@ -326,6 +326,13 @@ class RegistrationController extends Controller
             'institution_name' => $request->institution_name ?? '-',
         ]);
 
+        // Admin can correct the GYRA answer given at signup ('' = unanswered)
+        if ($request->has('is_gyra_affiliated') && in_array((string) $request->is_gyra_affiliated, ['', '0', '1'], true)) {
+            $registration->update([
+                'is_gyra_affiliated' => $request->is_gyra_affiliated === '' ? null : $request->is_gyra_affiliated === '1',
+            ]);
+        }
+
         // Update participants if provided
         if (!empty($request->participants)) {
             foreach ($request->participants as $participantData) {

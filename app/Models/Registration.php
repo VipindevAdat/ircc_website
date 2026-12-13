@@ -26,6 +26,7 @@ class Registration extends Authenticatable implements MustVerifyEmail
         'password',
         'hear_about_us',
         'is_attending',
+        'is_gyra_affiliated',
         'student_participant_unit_price',
     ];
 
@@ -48,6 +49,7 @@ class Registration extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'student_participant_unit_price' => 'decimal:2',
+        'is_gyra_affiliated' => 'boolean',
     ];
 
     /**
@@ -56,16 +58,12 @@ class Registration extends Authenticatable implements MustVerifyEmail
     public static function studentUnitPriceForNewAccount(?Carbon $at = null): float
     {
         $at = $at ?? Carbon::now();
-        $startsAt = Carbon::parse(
-            config('ircc.student_regular_pricing_starts_at', '2026-04-01 00:00:00'),
-            config('app.timezone')
-        );
 
-        if ($at->lt($startsAt)) {
-            return (float) config('ircc.student_price_early', 150.00);
+        if ($at->lt(\App\Support\StudentPricing::regularStartsAt())) {
+            return \App\Support\StudentPricing::early();
         }
 
-        return (float) config('ircc.student_price_regular', 200.00);
+        return \App\Support\StudentPricing::regular();
     }
 
     public function hasVerifiedEmail()

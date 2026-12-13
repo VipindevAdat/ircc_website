@@ -57,7 +57,18 @@ class SettingController extends Controller
         $request->validate([
             'adult_fee' => 'sometimes|required|numeric|min:0|max:100000',
             'gyra_affiliated_price' => 'sometimes|nullable|numeric|min:0|max:100000',
+            'student_price_early' => 'sometimes|required|numeric|min:0|max:100000',
+            'student_price_regular' => 'sometimes|required|numeric|min:0|max:100000',
+            'student_regular_pricing_starts_at' => 'sometimes|required|date',
         ], [
+            'student_price_early.required' => 'Student Price (Early) is required.',
+            'student_price_early.numeric' => 'Student Price (Early) must be a number.',
+            'student_price_early.min' => 'Student Price (Early) cannot be negative.',
+            'student_price_regular.required' => 'Student Price (Regular) is required.',
+            'student_price_regular.numeric' => 'Student Price (Regular) must be a number.',
+            'student_price_regular.min' => 'Student Price (Regular) cannot be negative.',
+            'student_regular_pricing_starts_at.required' => 'Regular Student Price start date is required.',
+            'student_regular_pricing_starts_at.date' => 'Regular Student Price start date must be a valid date.',
             'adult_fee.required' => 'Accompanying Adult Fee is required.',
             'adult_fee.numeric' => 'Accompanying Adult Fee must be a number.',
             'adult_fee.min' => 'Accompanying Adult Fee cannot be negative.',

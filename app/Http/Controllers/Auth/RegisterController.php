@@ -114,7 +114,11 @@ class RegisterController extends Controller
             'phone' => ['required', 'numeric'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:registrations'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'is_gyra_affiliated' => ['required', 'in:0,1'],
             'captcha_answer' => ['required', 'integer'],
+        ], [
+            'is_gyra_affiliated.required' => 'Please tell us whether you are affiliated with GYRA.',
+            'is_gyra_affiliated.in' => 'Please tell us whether you are affiliated with GYRA.',
         ]);
 
         $validator->after(function ($validator) use ($data) {
@@ -166,6 +170,7 @@ class RegisterController extends Controller
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
             'hear_about_us' => $hearAboutUs,
+            'is_gyra_affiliated' => (string) ($data['is_gyra_affiliated'] ?? '') === '1',
         ];
         
         // Only add is_attending if the column exists in the database

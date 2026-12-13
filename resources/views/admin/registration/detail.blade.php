@@ -62,6 +62,10 @@
                         <p class="fw-bold">Institution Name</p>
                         {{$registration->institution_name}}
                     </div>
+                    <div class="col-md-6 col-sm-6">
+                        <p class="fw-bold">Affiliated with GYRA?</p>
+                        {{ is_null($registration->is_gyra_affiliated) ? 'Not answered' : ($registration->is_gyra_affiliated ? 'Yes' : 'No') }}
+                    </div>
                     @if($registration->hear_about_us)
                     <div class="col-md-6 col-sm-6">
                         <p class="fw-bold">How did you hear about us?</p>
@@ -451,6 +455,14 @@
                         <div class="col-md-12">
                             <label class="form-label">Institution Name</label>
                             <input type="text" name="institution_name" class="form-control" value="{{$registration->institution_name}}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Affiliated with GYRA?</label>
+                            <select name="is_gyra_affiliated" class="form-select">
+                                <option value="" {{ is_null($registration->is_gyra_affiliated) ? 'selected' : '' }}>Not answered</option>
+                                <option value="1" {{ $registration->is_gyra_affiliated === true ? 'selected' : '' }}>Yes</option>
+                                <option value="0" {{ $registration->is_gyra_affiliated === false ? 'selected' : '' }}>No</option>
+                            </select>
                         </div>
                     </div>
 
