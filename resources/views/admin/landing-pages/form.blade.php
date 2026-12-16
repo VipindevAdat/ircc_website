@@ -50,7 +50,13 @@
             <div class="mb-3">
                 <label class="form-label">Banner Image <small class="text-muted">(recommended 1024×576 px, max 10MB)</small></label>
                 @if($landingPage->banner_image)
-                    <div class="mb-2"><img src="{{ url('uploads/' . $landingPage->banner_image) }}" style="max-height:120px;" alt=""></div>
+                    <div class="mb-2">
+                        <img src="{{ url('uploads/' . $landingPage->banner_image) }}" style="max-height:120px;" alt="">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="remove_banner_image" value="1" id="remove_banner_image">
+                            <label class="form-check-label" for="remove_banner_image">Remove (no banner is shown on the page)</label>
+                        </div>
+                    </div>
                 @endif
                 <input type="file" name="banner_image" class="form-control" accept="image/*">
             </div>

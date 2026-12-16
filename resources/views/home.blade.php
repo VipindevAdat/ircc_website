@@ -903,10 +903,12 @@
    @endphp
    <main id="content" class="site-main">
       <!-- full width banner image between navbar and hero section -->
+      @if(optional($landingPage)->banner_image)
       <div class="top-banner-image-wrapper" style="width: 100%; overflow: hidden; background: #000;">
-         <img src="{{ optional($landingPage)->banner_image ? url('uploads/' . $landingPage->banner_image) : url('front/images/ircc27-banner.jpg') }}" alt="IRCC {{ $year }} Banner"
+         <img src="{{ url('uploads/' . $landingPage->banner_image) }}" alt="IRCC {{ $year }} Banner"
             style="width: 100%; height: auto; display: block; object-fit: contain;">
       </div>
+      @endif
       <!-- Announcement Banner Section -->
       @if($hasAny($c['announcement']['heading'], $c['announcement']['highlight']))
       <div class="ircc-announcement-banner" style="background: linear-gradient(135deg, #0d1527 0%, #151e32 50%, #1e2942 100%); border-top: 3px solid #F15B43; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 35px 20px; text-align: center; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);">

@@ -184,48 +184,12 @@ VM67:63 Givebutter reinitialize called
 	<!-- Team html start -->
 	<div class="team-page-section">
 		<div class="container">
-			@php
-				$hasDistinguished = isset($distinguishedSpeakers) && $distinguishedSpeakers->count() > 0;
-				$hasKeynote = isset($keynoteSpeakers) && $keynoteSpeakers->count() > 0;
-				$hasAnySpeakers = $hasDistinguished || $hasKeynote;
-			@endphp
-			
-			@if(!$hasAnySpeakers)
+			@if(!$tree || ($tree->members->isEmpty() && $tree->publicChildren->isEmpty()))
 			<div class="section-head text-center mt-4">
 				<h2 class="section-title">Will announce soon..</h2>
 			</div>
-			@endif
-			
-			@if($hasAnySpeakers)
-				<!-- Distinguished Speakers Panel -->
-				@if($hasDistinguished)
-				<div class="speaker-panel">
-					<div class="speaker-panel-title">
-						<h2>Distinguished Keynote Speakers</h2>
-						<p class="subtitle">Renowned experts and thought leaders</p>
-					</div>
-					<div class="row committee-members">
-						@foreach($distinguishedSpeakers as $speaker)
-							@include('partials.speaker-card', ['speaker' => $speaker])
-						@endforeach
-					</div>
-				</div>
-				@endif
-				
-				<!-- Keynote Speakers Panel -->
-				@if($hasKeynote)
-				<div class="speaker-panel">
-					<div class="speaker-panel-title">
-						<h2>Keynote Speakers</h2>
-						<p class="subtitle">Expert speakers sharing their insights</p>
-					</div>
-					<div class="row committee-members">
-						@foreach($keynoteSpeakers as $speaker)
-							@include('partials.speaker-card', ['speaker' => $speaker])
-						@endforeach
-					</div>
-				</div>
-				@endif
+			@else
+			@include('partials.team-category-section', ['category' => $tree, 'depth' => 0, 'variant' => 'speaker'])
 			@endif
 		</div>
 	</div>

@@ -20,72 +20,46 @@ class Team extends Model
     }
 
     /**
-     * Absolute URL for uploaded portrait (mediable tag "team").
-     * When $useCommitteeNameFallbacks is true (committee page only), uses known static / upload paths
-     * for leaders who appear without a DB upload or with a duplicate Team row and no media.
+     * Absolute URL for the uploaded portrait (mediable tag "team"). Falls back to an image
+     * dropped in public/front/images/speakers/ named after the person, then to $fallbackRelative.
      */
-    public function portraitUrl(string $fallbackRelative = 'front/images/user-img.png', bool $useCommitteeNameFallbacks = false): string
+    public function portraitUrl(string $fallbackRelative = 'front/images/user-img.png'): string
     {
         $media = $this->firstMedia('team');
         if ($media) {
             return self::publicUrlForMedia($media);
         }
-        if ($useCommitteeNameFallbacks) {
-            $named = self::resolvePortraitForCommitteeByName($this->name);
-            if ($named !== null) {
-                return $named;
-            }
-        }
 
-        return asset($fallbackRelative);
+        return $this->legacySpeakerImageUrl() ?? asset($fallbackRelative);
     }
 
     /**
-     * Resolve portrait for hard-coded committee leadership rows: prefer uploaded Team media, then explicit paths.
+     * Static portrait in public/front/images/speakers/, matched on name variants (e.g. "drjohnsmith.jpg").
      */
-    public static function committeePortraitUrl(string $displayName, ?string $preferStaticRelative = null, ?string $preferUploadRelative = null): string
+    protected function legacySpeakerImageUrl(): ?string
     {
-        $team = self::query()->where('status', 1)
-            ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($displayName))])
-            ->first();
-        if ($team) {
-            $media = $team->firstMedia('team');
-            if ($media) {
-                return self::publicUrlForMedia($media);
+        $dir = public_path('front/images/speakers');
+        if (! is_dir($dir)) {
+            return null;
+        }
+
+        $name = trim((string) $this->name);
+        $bare = trim(preg_replace('/^(dr|mr|mrs|ms|prof)\.?\s*/i', '', $name));
+        $variants = [];
+        foreach ([$bare, $name] as $n) {
+            $variants[] = strtolower(str_replace([' ', '-', '.', ','], '', $n));
+            $variants[] = strtolower(str_replace([' ', '-'], '_', $n));
+            $variants[] = strtolower(str_replace(' ', '', $n));
+            $variants[] = strtolower($n);
+        }
+
+        foreach (array_unique($variants) as $variant) {
+            foreach (['jpg', 'jpeg', 'png', 'JPG', 'JPEG', 'PNG'] as $ext) {
+                $path = 'front/images/speakers/' . $variant . '.' . $ext;
+                if (is_file(public_path($path))) {
+                    return asset($path);
+                }
             }
-        }
-        if ($preferStaticRelative) {
-            return self::publicThemeFileUrl($preferStaticRelative);
-        }
-        if ($preferUploadRelative) {
-            return self::upgradeHttpToHttpsWhenNeeded(url('/' . ltrim($preferUploadRelative, '/')));
-        }
-
-        return self::resolvePortraitForCommitteeByName($displayName)
-            ?? asset('front/images/user-img.png');
-    }
-
-    /**
-     * Known committee faces when theme files or uploads exist under public docroot.
-     */
-    protected static function resolvePortraitForCommitteeByName(string $name): ?string
-    {
-        $n = mb_strtolower(trim($name));
-        $static = match ($n) {
-            'devi gireesh' => 'front/images/committee/chair.png',
-            'dr. irimpan mathews', 'irimpan mathews' => 'front/images/committee/drmathews.png',
-            'padmapriya palottu' => 'front/images/committee/padmapriya-palottu.png',
-            default => null,
-        };
-        if ($static !== null) {
-            return self::publicThemeFileUrl($static);
-        }
-        $uploadRel = match ($n) {
-            'dr. finosh thankam', 'finosh thankam' => 'uploads/teams/19/GYRA_1773885376.jpg',
-            default => null,
-        };
-        if ($uploadRel !== null) {
-            return self::upgradeHttpToHttpsWhenNeeded(url('/' . ltrim($uploadRel, '/')));
         }
 
         return null;
@@ -108,47 +82,6 @@ class Team extends Model
         }
 
         return self::upgradeHttpToHttpsWhenNeeded($raw);
-    }
-
-    /**
-     * Absolute URL for a theme file under public/. Uses root-relative url() (not asset()) so ASSET_URL
-     * cannot send browsers to a CDN path that does not host these files. When the file exists with a
-     * different letter case on disk (e.g. chair.PNG), that path is used.
-     */
-    public static function publicThemeFileUrl(string $relative): string
-    {
-        $clean = str_replace('\\', '/', ltrim($relative, '/'));
-        $full = public_path($clean);
-        if (is_file($full)) {
-            return self::upgradeHttpToHttpsWhenNeeded(url('/' . $clean));
-        }
-        $dir = dirname($full);
-        $basename = basename($full);
-        if (is_dir($dir)) {
-            $wantedStem = pathinfo($basename, PATHINFO_FILENAME);
-            $wantedExt = pathinfo($basename, PATHINFO_EXTENSION);
-            foreach (scandir($dir) ?: [] as $f) {
-                if ($f === '.' || $f === '..') {
-                    continue;
-                }
-                if (strcasecmp((string) pathinfo($f, PATHINFO_FILENAME), (string) $wantedStem) !== 0) {
-                    continue;
-                }
-                if ($wantedExt !== '' && strcasecmp((string) pathinfo($f, PATHINFO_EXTENSION), (string) $wantedExt) !== 0) {
-                    continue;
-                }
-                if ($wantedExt === '' && pathinfo($f, PATHINFO_EXTENSION) !== '') {
-                    continue;
-                }
-                $relDir = dirname($clean);
-                $path = ($relDir === '.' ? '' : $relDir . '/') . $f;
-                if (is_file(public_path($path))) {
-                    return self::upgradeHttpToHttpsWhenNeeded(url('/' . $path));
-                }
-            }
-        }
-
-        return self::upgradeHttpToHttpsWhenNeeded(url('/' . $clean));
     }
 
     protected static function upgradeHttpToHttpsWhenNeeded(string $url): string

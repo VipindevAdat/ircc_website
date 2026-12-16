@@ -168,90 +168,14 @@
 	<!-- Team html start -->
 	<div class="team-page-section">
 		<div class="container">
-			@if((!$patrons->count()) && (!$committees->count()))
+			@if(!$tree || ($tree->members->isEmpty() && $tree->publicChildren->isEmpty()))
 			<div class="section-head text-center mt-4">
 				<h2 class="section-title">Will announce soon..</h2>
 			</div>
+			@else
+			@include('partials.team-category-section', ['category' => $tree, 'depth' => 0, 'variant' => 'committee'])
 			@endif
-			@if($patrons->count())
-			<div class="row justify-content-center">
-				@foreach($patrons as $patron)
-				<div class="col-md-6">
-					<article class="team-item">
-						<figure class="team-img">
-							<img src="{{ $patron->portraitUrl('front/images/user-img.png', true) }}" alt="{{ $patron->name }}" onerror="this.onerror=null;this.src='{{ asset('front/images/user-img.png') }}'">
-						</figure>
-						<div class="team-content" style="padding-left:25px">
-							<h4>{{$patron->name}}</h4>
-							<span>{{$patron->designation}}</span>
-							<p>{{$patron->organization}}</p>
-							
-						</div>
-					</article>
-				</div>
-				@endforeach
-			</div>
-			@endif
-			@foreach($committeeLeadershipBlocks as $block)
-			<div class="section-head text-center mt-4">
-				<h3 class="section-title">{{ $block['title'] }}</h3>
-			</div>
-			<div class="row committee-members justify-content-center">
-				@foreach($block['members'] as $member)
-				<div class="col-lg-3 col-md-4 col-sm-6">
-					<div class="volunteer_wrapper">
-						<div class="volunteer_img">
-							<img src="{{ $member['img'] }}" alt="{{ $member['name'] }}" onerror="this.onerror=null;this.src='{{ asset('front/images/user-img.png') }}'">
-						</div>
-						<div class="volunteer_text">
-							<h4>{{ $member['name'] }}</h4>
-							<span>{{ $member['designation'] }}</span>
-							@if(!empty($member['organization']))
-							<p>{{ $member['organization'] }}</p>
-							@endif
-						</div>
-					</div>
-				</div>
-				@endforeach
-			</div>
-			@endforeach
-			@if($committees->count())
-			@foreach($committees as $committee)
-			@if($committee->first())
-			@php
-				$categoryName = optional($committee->first()->category)->name;
-				$centeredCategories = ['Scientific Steering Committee Chairs', 'Scientific Steering Committee', 'Student Ambassador'];
-				$categoryLower = mb_strtolower(trim((string) $categoryName));
-				$centered = collect($centeredCategories)->contains(fn ($t) => mb_strtolower($t) === $categoryLower);
-				$rowClasses = $centered
-					? 'row committee-members justify-content-center'
-					: 'row committee-members';
-			@endphp
-			<div class="section-head text-center mt-4">
-				<h3 class="section-title">{{ $categoryName }}</h3>
-			</div>
-			@endif
-			@if($committee->count())
-			<div class="{{ $rowClasses }}">
-			@foreach($committee as $team)
-				<div class="col-lg-3">
-					<div class="volunteer_wrapper">
-						<div class="volunteer_img">
-							<img src="{{ $team->portraitUrl('front/images/user-img.png', true) }}" alt="{{ $team->name }}" onerror="this.onerror=null;this.src='{{ asset('front/images/user-img.png') }}'">
-						</div>
-						<div class="volunteer_text">
-							<h4>{{$team->name}}</h4>
-							<span>{{$team->designation}}</span>
-							<p>{{$team->organization}}</p>
-						</div>
-					</div>
-				</div>
-			@endforeach
-			</div>
-			@endif
-			@endforeach
-			@endif
-
+		</div>
 	</div>
 
 </main>

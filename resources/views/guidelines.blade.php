@@ -1,7 +1,38 @@
 @extends('layouts.app')
 @section('head')
 <style>
-
+   .event-detail-container .table-bordered {
+      border: 1px solid #c9ced6;
+      border-collapse: collapse;
+      background: #fff;
+   }
+   .event-detail-container .table-bordered > :not(caption) > * > * {
+      border: 1px solid #c9ced6;
+      padding: 12px 16px;
+      color: #2b3445;
+      background: #fff;
+   }
+   .event-detail-container .table-bordered > thead > tr > th {
+      background: #e2664a;
+      color: #fff;
+      border-color: #e2664a;
+      border-left-color: rgba(255, 255, 255, .35);
+      border-right-color: rgba(255, 255, 255, .35);
+      font-weight: 600;
+   }
+   .event-detail-container .table-bordered > thead > tr > th:first-child {
+      border-left-color: #e2664a;
+   }
+   .event-detail-container .table-bordered > thead > tr > th:last-child {
+      border-right-color: #e2664a;
+   }
+   /* Bootstrap adds a 2px currentColor line above every row group after the first (the dark line under the header). */
+   .event-detail-container .table-bordered > :not(:first-child) {
+      border-top: 0;
+   }
+   .event-detail-container .table-bordered > tbody > tr:nth-child(even) > td {
+      background: #f6f7f9;
+   }
 </style>
 @endsection
 @section('content')

@@ -152,7 +152,7 @@
 							</div>
 							<div class="col-lg-3">
 								<div class="button-wrap" style="text-align:center;">
-									<a class="button-round" id="guidelinesButton" data-bs-toggle="modal" href="#guidelinesModalModal"  data-backdrop="static" data-keyboard="false">Registration Guidelines</a> 
+									<a class="button-round" id="guidelinesButton" href="{{ route('guidelines') }}" target="_blank" rel="noopener">Registration Guidelines</a> 
 								</div>
 							</div>
 						</div>
@@ -435,7 +435,7 @@
                      
 							<div class="col-md-6 form-check">
 								<input  class="form-check-input form-control-registration" type="checkbox" name="agree" data-id="agree1" id="read_agree" required />
-								<label for="read_agree" class="form-check-label label-title"> I have read <a href="javascript:;" id="termsLink">Registration Guidelines</a>.</label>
+								<label for="read_agree" class="form-check-label label-title"> I have read <a href="{{ route('guidelines') }}" target="_blank" rel="noopener" id="termsLink">Registration Guidelines</a>.</label>
 							</div>
                      <span class="form-validation" id="validform1"></span>
 						</div>
@@ -499,78 +499,6 @@
                            <li>Registered members are asked to intimate about the registration immediately through email.</li>
 
                         </ul>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-<div class="modal fade" id="guidelinesModal" tabindex="-1" role="dialog" aria-labelledby="guidelinesModalLabel" aria-hidden="true">
-	<div class="modal-dialog modal-xl modal-dialog-centered" role="document">
-		<div class="modal-content register-content">
-			<div class="modal-header">
-				<h3 class="modal-title" id="exampleModalLabel2">Registration Guidelines</h3>
-				<button type="button" id="modal-close" class="close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true">&times;</span> </button> 
-			</div>
-			<div class="modal-body">
-				<div class="col-xs-12 col-sm-12">
-					<!-- <h3>Registration Guidelines</h3> -->
-					<div class="card-body">
-						<div class="sub-title">Eligibility</div>
-						<p>To be eligible to register for the conference, participants must meet the following criteria:</p>
-						<ul>
-							<li>Be between the ages of 5 and 18 years old on the date of the conference.</li>
-							<ul>
-								<li>Be between the ages of 5 and 18 years old on the date of the conference.</li>
-								<li> Presentations will be held under 6 categories.</li>
-								<li> GYRA School category        -- Grade 6 to 12</li>
-								<li> Elementary category         -- Grade 1 to 4</li>
-                        <li> Mid School category         -- Grade 5 to 7</li>
-								<li> High School category        -- Grade 8 to 12  </li>
-								<li> Others category             -- No age/grade limit</li>
-								<li> Special School category     -- No age/grade limit</li>
-							</ul>
-							<li>Be able to understand and follow the conference proceedings in English.</li>
-							<li>Have the permission of their parents or guardians to attend the conference.</li>
-						</ul>
-						<div class="sub-title" style="padding-top:20px;">Registration Process</div>
-						<ul>
-							<li> The registration process should be done by the teacher/guardian. All student participants should register online under the teacher/guardian as a team. A teacher/guardian is needed for each team. Each team can have 1-10 students.
-								We are not accepting any registrations by email, Phone call or postal mail. Only Online Registration method is accepted.
-							</li>
-							<li>   Once the registration is submitted successfully an automated email will be generated and sent to the registered e-mail address of the teacher/guardian.</li>
-							<li>   <strong>Any modifications will be not accepted after the registration.</strong></li>
-							<li>   It is mandatory to register for the conference submits the abstract for poster/presentation.</li>
-							<li>   The registration is free of cost for the team (1-10 students and 1 teacher/guardian). Additional accompanying persons are required to pay the registration fees.</li>
-							<ul>
-								<li> Rs 2,000/person till February 29,</li>
-								<li> Rs 2,500/person till March 31, </li>
-								<li> Rs 3,000/person till June 30 and  </li>
-								<li> Spot registration Rs 4000/person </li>
-							</ul>
-							<li>Payment should be in the form of either one of the following:</li>
-							<ul>
-								<li>  Bank transfer to following account</li>
-								<ul style="list-style: none;">
-									<li>   - BANK NAME</li>
-									<li>   - Address:</li>
-									<li>    - Branch:</li>
-									<li>   - Beneficiary:</li>
-									<li>   - Account Number: </li>
-								</ul>
-							</ul>
-							<li>On-site: Only one of the following credit cards</li>
-							<ul style="list-style: none;">
-								<li>  1. VISA　2. MasterCard </li>
-							</ul>
-						</ul>
-						<div class="sub-title" style="padding-top:20px;"> Registration Deadline</div>
-						<ul>
-                     <li>The registration deadline for the conference will be March 31st, 2024. Participants are encouraged to register early to ensure their place at the conference.</li>
-                     <li>Accompanying persons are asked to intimate about the registration and submit the screenshot of transaction via email. contactustoircc@gmail.com</li>
-                     <li>Limited seats are available for the conference and participants are allotted on a first come-first served basis.</li>
-                     <li>In case of any queries, write to contactustoircc@gmail.com or call 8086200020. Enquiries through email will be preferred.</li>
-                  </ul>
 					</div>
 				</div>
 			</div>
@@ -671,28 +599,8 @@ $( '.payment_date').datepicker( 'setDate', today );
          console.log('ffff');         
    });
    
-   $(document).on('click', '#guidelinesButton', function() {
-         $('#guidelinesModal').modal('show');
-         console.log('ffff');         
-   });
-   $(document).on('click', '#abstractGuidelinesButton', function() {
-         $('#abstractGuidelinesModal').modal('show');
-         console.log('ffff');         
-   });
-   $(document).on('click','#termsLink', function() {
-         $('#guidelinesModal').modal('show');
-         console.log('ffff');         
-   });
       $(document).on('click', '#accompany-modal-close', function() {
           $('#accompanyModal').modal('hide');
-                 
-      });
-   $(document).on('click', '#abstract-modal-close', function() {
-          $('#abstractGuidelinesModal').modal('hide');
-                 
-      });
-   $(document).on('click', '#modal-close', function() {
-          $('#guidelinesModal').modal('hide');
                  
       });
       //////////////////// copy paste validation////////////////

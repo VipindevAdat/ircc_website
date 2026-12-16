@@ -147,8 +147,8 @@
                                  <label class="form-label">Status</label>
                            <select class="form-select " aria-label="Default" name="status" id="status" required>
                            
-                           <option value="1"  {{ old('status', $team->status ==1? 'selected' : '')}}>Enabled</option>
-                           <option value="0" {{ old('status', $team->status ==0 ? 'selected' : '')}}>Disabled</option>
+                           <option value="1" {{ (int) old('status', $team->status ?? 1) === 1 ? 'selected' : '' }}>Enabled</option>
+                           <option value="0" {{ (int) old('status', $team->status ?? 1) === 0 ? 'selected' : '' }}>Disabled</option>
                            </select>
                            @if ($errors->has('status'))
                                <div  class="invalid-feedback d-block">

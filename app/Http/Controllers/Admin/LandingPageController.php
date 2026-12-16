@@ -65,6 +65,13 @@ class LandingPageController extends Controller
         }
 
         $landingPage->update($request->only(['year', 'title', 'is_active']));
+
+        // A new upload replaces the banner anyway, so removal only applies when no file was sent.
+        if ($request->boolean('remove_banner_image') && !$request->hasFile('banner_image') && $landingPage->banner_image) {
+            Storage::disk('uploads')->delete($landingPage->banner_image);
+            $landingPage->update(['banner_image' => null]);
+        }
+
         $this->handleMediaUploads($request, $landingPage);
 
         return redirect()->route('admin.landing-pages.index')->with('success_message', 'Landing page updated successfully');
