@@ -413,7 +413,7 @@
                                         <div class="participant-age-warning" id="age_warning0" style="display: none;">
                                             <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                                                 <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                                                    <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is Rs. 50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                                                    <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. You will not be able to remove yourself from the participants list while there is a student under 12.
                                             </div>
                                         </div>
                                     </div>
@@ -709,7 +709,7 @@
                     $('#age_warning' + index).html(`
                         <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                             <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                            <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is Rs. 50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                            <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. You will not be able to remove yourself from the participants list while there is a student under 12.
                         </div>
                     `).show();
                     checkAdultRequirement();
@@ -1049,7 +1049,7 @@
                                     <div class="participant-age-warning" id="age_warning${newIndex}" style="display: none;">
                                         <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                                             <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                                                <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is Rs. 50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                                                <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. You will not be able to remove yourself from the participants list while there is a student under 12.
                                         </div>
                                     </div>
                                 </div>
