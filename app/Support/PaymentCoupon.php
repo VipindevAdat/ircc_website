@@ -8,13 +8,19 @@ use App\Traits\GivebutterHelper;
  * Server-side coupon rules (customer checkout / PaymentController, admin add payment).
  * All discounts apply only to unpaid student-line totals; adult attendee amounts stay full price.
  * Exception: IRCC1 charges a flat $1.00 total (entire checkout), not student-only.
+ * IGNITE1: every unpaid participant (student or adult) is charged a flat IGNITE1_PRICE (never raised above their normal price).
  * RISE150: unpaid regular-rate student slots repriced toward early-bird (computed in GivebutterHelper::user_payments).
  */
 class PaymentCoupon
 {
-    public const VALID_CODES = ['Save10', 'Save5', 'Save25', 'RISE150', 'LIFO10', 'IRCC1'];
+    public const VALID_CODES = ['Save10', 'Save5', 'Save25', 'RISE150', 'LIFO10', 'IRCC1', 'IGNITE1'];
 
     public const RISE150_LABEL = 'RISE early bird benefit activated';
+
+    /** IGNITE1: flat registration price per participant (student or adult), in rupees. */
+    public const IGNITE1_PRICE = 1000.0;
+
+    public const IGNITE1_LABEL = 'IGNITE1 rate: Rs. 1000 per participant';
 
     /**
      * Normalize user input (e.g. rise150 → RISE150) before validation / storage.
@@ -24,6 +30,9 @@ class PaymentCoupon
         $code = trim($code);
         if (strcasecmp($code, 'RISE150') === 0) {
             return 'RISE150';
+        }
+        if (strcasecmp($code, 'IGNITE1') === 0) {
+            return 'IGNITE1';
         }
 
         return $code;
@@ -55,6 +64,22 @@ class PaymentCoupon
         $summary = $calculator->user_payments($registrationId);
 
         return (float) str_replace(',', '', $summary['rise150_student_discount'] ?? '0');
+    }
+
+    /**
+     * IGNITE1 discount for unpaid participants: sum of (normal price - IGNITE1_PRICE), never below 0
+     * (must match dashboard amount payable math).
+     */
+    public static function ignite1UnpaidDiscountAmount(int $registrationId): float
+    {
+        $calculator = new class
+        {
+            use GivebutterHelper;
+        };
+
+        $summary = $calculator->user_payments($registrationId);
+
+        return (float) str_replace(',', '', $summary['ignite1_discount'] ?? '0');
     }
 
     /**
@@ -106,6 +131,21 @@ class PaymentCoupon
                 'discount_amount' => (float) $discountAmount,
                 'original_amount' => $originalAmount,
                 'coupon_code' => 'RISE150',
+            ];
+        }
+
+        if ($couponCode === 'IGNITE1') {
+            if ($registrationId === null) {
+                throw new \InvalidArgumentException('Invalid coupon code.');
+            }
+            $discountAmount = round(min(self::ignite1UnpaidDiscountAmount($registrationId), $originalAmount), 2);
+            $amount = round(max($originalAmount - $discountAmount, 0), 2);
+
+            return [
+                'amount' => (float) $amount,
+                'discount_amount' => (float) $discountAmount,
+                'original_amount' => $originalAmount,
+                'coupon_code' => 'IGNITE1',
             ];
         }
 

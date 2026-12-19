@@ -262,6 +262,8 @@
                                         if (typeof window.IRCC_RISE150_STUDENT_DISCOUNT === 'undefined') {
                                             window.IRCC_RISE150_STUDENT_DISCOUNT = {{ number_format((float) ($rise150_student_discount ?? 0), 2, '.', '') }};
                                             window.IRCC_RISE150_LABEL = @json(\App\Support\PaymentCoupon::RISE150_LABEL);
+                                            window.IRCC_IGNITE1_DISCOUNT = {{ number_format((float) str_replace(',', '', isset($payment_summary) ? ($payment_summary['ignite1_discount'] ?? '0') : '0'), 2, '.', '') }};
+                                            window.IRCC_IGNITE1_LABEL = @json(\App\Support\PaymentCoupon::IGNITE1_LABEL);
                                         }
                                         @php
                                             $__sPayInline = (float) str_replace(',', '', $payment_summary['studentAmountPayable'] ?? '0');
@@ -294,6 +296,12 @@
                                                     discountAmount = rise;
                                                     finalAmount = Math.round((adult + student - discountAmount) * 100) / 100;
                                                     discountLabel = window.IRCC_RISE150_LABEL || 'RISE early bird benefit activated';
+                                                    } else if (coupon.type === 'ignite_per_head') {
+                                                        var ign = Math.min(parseFloat(window.IRCC_IGNITE1_DISCOUNT) || 0, originalTotal);
+                                                        ign = Math.round(ign * 100) / 100;
+                                                        discountAmount = ign;
+                                                        finalAmount = Math.round((originalTotal - discountAmount) * 100) / 100;
+                                                        discountLabel = window.IRCC_IGNITE1_LABEL || 'IGNITE1 rate: Rs. 1000 per participant';
                                                 } else {
                                                     discountAmount = Math.round((student * coupon.discount / 100) * 100) / 100;
                                                     finalAmount = Math.round((adult + student - discountAmount) * 100) / 100;
@@ -311,7 +319,8 @@
                                                     'Save25': { discount: 25, type: 'percent' },
                                                     'RISE150': { type: 'rise_student' },
                                                     'LIFO10': { discount: 10, type: 'percent' },
-                                                    'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+                                                    'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+                                                    'IGNITE1': { type: 'ignite_per_head' }
                                                 };
                                             }
                                             
@@ -344,6 +353,7 @@
                                                     else if (code === 'RISE150') couponCode = 'RISE150';
                                                     else if (code === 'LIFO10') couponCode = 'LIFO10';
                                                     else if (code === 'IRCC1') couponCode = 'IRCC1';
+                                                    else if (code === 'IGNITE1') couponCode = 'IGNITE1';
                                                     
                                                     if (typeof window.couponCodes === 'undefined') {
                                                         window.couponCodes = {
@@ -352,7 +362,8 @@
                                                             'Save25': { discount: 25, type: 'percent' },
                                                             'RISE150': { type: 'rise_student' },
                                                             'LIFO10': { discount: 10, type: 'percent' },
-                                                            'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+                                                            'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+                                                            'IGNITE1': { type: 'ignite_per_head' }
                                                         };
                                                     }
                                                     
@@ -942,6 +953,12 @@
                 discountAmount = rise;
                 finalAmount = Math.round((adult + student - discountAmount) * 100) / 100;
                 discountLabel = window.IRCC_RISE150_LABEL || 'RISE early bird benefit activated';
+                } else if (coupon.type === 'ignite_per_head') {
+                    var ign = Math.min(parseFloat(window.IRCC_IGNITE1_DISCOUNT) || 0, originalTotal);
+                    ign = Math.round(ign * 100) / 100;
+                    discountAmount = ign;
+                    finalAmount = Math.round((originalTotal - discountAmount) * 100) / 100;
+                    discountLabel = window.IRCC_IGNITE1_LABEL || 'IGNITE1 rate: Rs. 1000 per participant';
             } else {
                 discountAmount = Math.round((student * coupon.discount / 100) * 100) / 100;
                 finalAmount = Math.round((adult + student - discountAmount) * 100) / 100;
@@ -952,6 +969,8 @@
     }
     window.IRCC_RISE150_STUDENT_DISCOUNT = {{ number_format((float) ($rise150_student_discount ?? 0), 2, '.', '') }};
     window.IRCC_RISE150_LABEL = @json(\App\Support\PaymentCoupon::RISE150_LABEL);
+    window.IRCC_IGNITE1_DISCOUNT = {{ number_format((float) str_replace(',', '', isset($payment_summary) ? ($payment_summary['ignite1_discount'] ?? '0') : '0'), 2, '.', '') }};
+    window.IRCC_IGNITE1_LABEL = @json(\App\Support\PaymentCoupon::IGNITE1_LABEL);
     
     // DEFINE COUPON FUNCTION IMMEDIATELY - SIMPLE TOP-LEVEL DEFINITION
     // Coupon codes mapping - make it global IMMEDIATELY
@@ -962,7 +981,8 @@
             'Save25': { discount: 25, type: 'percent' },
             'RISE150': { type: 'rise_student' },
             'LIFO10': { discount: 10, type: 'percent' },
-            'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+            'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+            'IGNITE1': { type: 'ignite_per_head' }
         };
     }
     
@@ -1012,6 +1032,7 @@
             else if (code === 'RISE150') couponCode = 'RISE150';
             else if (code === 'LIFO10') couponCode = 'LIFO10';
             else if (code === 'IRCC1') couponCode = 'IRCC1';
+            else if (code === 'IGNITE1') couponCode = 'IGNITE1';
 
             console.log('Normalized coupon code:', couponCode);
             console.log('Available codes:', Object.keys(window.couponCodes));
@@ -1155,7 +1176,8 @@
                         'Save25': { discount: 25, type: 'percent' },
                         'RISE150': { type: 'rise_student' },
                         'LIFO10': { discount: 10, type: 'percent' },
-                        'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+                        'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+                        'IGNITE1': { type: 'ignite_per_head' }
                     };
                 }
                 var coupon = window.couponCodes[_appliedCoupon] || null;
@@ -1735,6 +1757,9 @@
                                 if (summary.adultAmountPayable !== undefined) {
                                     window.IRCC_ADULT_AMOUNT_PAYABLE = parseFloat(String(summary.adultAmountPayable).replace(/,/g, '')) || 0;
                                 }
+                                if (summary && summary.ignite1_discount !== undefined) {
+                                    window.IRCC_IGNITE1_DISCOUNT = parseFloat(String(summary.ignite1_discount).replace(/,/g, '')) || 0;
+                                }
                                 if (typeof response.rise150_student_discount !== 'undefined') {
                                     window.IRCC_RISE150_STUDENT_DISCOUNT = parseFloat(response.rise150_student_discount) || 0;
                                 }
@@ -1814,6 +1839,9 @@
                                 }
                                 if (summary.adultAmountPayable !== undefined) {
                                     window.IRCC_ADULT_AMOUNT_PAYABLE = parseFloat(String(summary.adultAmountPayable).replace(/,/g, '')) || 0;
+                                }
+                                if (summary && summary.ignite1_discount !== undefined) {
+                                    window.IRCC_IGNITE1_DISCOUNT = parseFloat(String(summary.ignite1_discount).replace(/,/g, '')) || 0;
                                 }
                                 if (typeof response.rise150_student_discount !== 'undefined') {
                                     window.IRCC_RISE150_STUDENT_DISCOUNT = parseFloat(response.rise150_student_discount) || 0;
@@ -2007,6 +2035,9 @@
                                     }
                                     if (summary && summary.adultAmountPayable !== undefined) {
                                         window.IRCC_ADULT_AMOUNT_PAYABLE = parseFloat(String(summary.adultAmountPayable).replace(/,/g, '')) || 0;
+                                    }
+                                    if (summary && summary.ignite1_discount !== undefined) {
+                                        window.IRCC_IGNITE1_DISCOUNT = parseFloat(String(summary.ignite1_discount).replace(/,/g, '')) || 0;
                                     }
                                     if (typeof response.rise150_student_discount !== 'undefined') {
                                         window.IRCC_RISE150_STUDENT_DISCOUNT = parseFloat(response.rise150_student_discount) || 0;
@@ -2596,7 +2627,8 @@
             'Save25': { discount: 25, type: 'percent' },
             'RISE150': { type: 'rise_student' },
             'LIFO10': { discount: 10, type: 'percent' },
-            'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+            'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+            'IGNITE1': { type: 'ignite_per_head' }
         };
         const couponCodes = window.couponCodes; // Local reference
         
@@ -2630,6 +2662,8 @@
                 couponCode = 'LIFO10';
             } else if (couponCodeInput.toUpperCase() === 'IRCC1') {
                 couponCode = 'IRCC1';
+            } else if (couponCodeInput.toUpperCase() === 'IGNITE1') {
+                couponCode = 'IGNITE1';
             }
             
             const coupon = couponCodes[couponCode];
@@ -2774,6 +2808,8 @@
                 couponCode = 'LIFO10';
             } else if (couponCodeInput.toUpperCase() === 'IRCC1') {
                 couponCode = 'IRCC1';
+            } else if (couponCodeInput.toUpperCase() === 'IGNITE1') {
+                couponCode = 'IGNITE1';
             }
             
             console.log('Normalized coupon code:', couponCode);
@@ -2895,7 +2931,8 @@
                     'Save25': { discount: 25, type: 'percent' },
                     'RISE150': { type: 'rise_student' },
                     'LIFO10': { discount: 10, type: 'percent' },
-                    'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+                    'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+                    'IGNITE1': { type: 'ignite_per_head' }
                 };
                 console.log('Coupon codes defined:', window.couponCodes);
             }
@@ -2927,7 +2964,7 @@
                         return false;
                     }
                     
-                    const c = code === 'SAVE10' ? 'Save10' : code === 'SAVE5' ? 'Save5' : code === 'SAVE25' ? 'Save25' : code === 'RISE150' ? 'RISE150' : code === 'LIFO10' ? 'LIFO10' : code === 'IRCC1' ? 'IRCC1' : code;
+                    const c = code === 'SAVE10' ? 'Save10' : code === 'SAVE5' ? 'Save5' : code === 'SAVE25' ? 'Save25' : code === 'RISE150' ? 'RISE150' : code === 'LIFO10' ? 'LIFO10' : code === 'IRCC1' ? 'IRCC1' : code === 'IGNITE1' ? 'IGNITE1' : code;
                     console.log('Normalized coupon code:', c);
                     
                     const coupon = window.couponCodes[c];
@@ -3012,7 +3049,8 @@
                     'Save25': { discount: 25, type: 'percent' },
                     'RISE150': { type: 'rise_student' },
                     'LIFO10': { discount: 10, type: 'percent' },
-                    'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+                    'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+                    'IGNITE1': { type: 'ignite_per_head' }
                 };
             }
             
@@ -3030,7 +3068,7 @@
                         $('#' + m).html('<span style="color:#dc3545;">Please enter a coupon code.</span>');
                         return false;
                     }
-                    const c = code === 'SAVE10' ? 'Save10' : code === 'SAVE5' ? 'Save5' : code === 'SAVE25' ? 'Save25' : code === 'RISE150' ? 'RISE150' : code === 'LIFO10' ? 'LIFO10' : code === 'IRCC1' ? 'IRCC1' : code;
+                    const c = code === 'SAVE10' ? 'Save10' : code === 'SAVE5' ? 'Save5' : code === 'SAVE25' ? 'Save25' : code === 'RISE150' ? 'RISE150' : code === 'LIFO10' ? 'LIFO10' : code === 'IRCC1' ? 'IRCC1' : code === 'IGNITE1' ? 'IGNITE1' : code;
                     const coupon = window.couponCodes[c];
                     if (!coupon) {
                         $('#' + m).html('<span style="color:#dc3545;">Invalid coupon code.</span>');
