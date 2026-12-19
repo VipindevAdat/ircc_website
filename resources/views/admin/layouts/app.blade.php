@@ -122,7 +122,7 @@
 
     <!-- content-footer -->
     <footer class="content-footer">
-        <div>© {{ date('Y') }} International Research Conference for Children - GYRA Global-All Rights Reserved.</div>
+        <div>© {{ \App\Models\LandingPage::currentYear() }} International Research Conference for Children - GYRA Global-All Rights Reserved.</div>
         <div>
             <nav class="nav gap-4">
                 {{-- <a href="https://themeforest.net/licenses/standard" class="nav-link">Licenses</a> --}}

@@ -285,7 +285,7 @@
                               
                                 <tr>
                                     <td>
-                                        <br/><img  style="height: auto;max-width: 100%;vertical-align: top;overflow-clip-margin: content-box;overflow: clip; " src='https://ircc.world/front/images/ircc-logo.png' data-bit='iit' tabindex='0'>
+                                        <br/><img  style="height: auto;max-width: 100%;vertical-align: top;overflow-clip-margin: content-box;overflow: clip; " src='{{ \App\Models\LandingPage::currentLogoUrl() }}' data-bit='iit' tabindex='0'>
                                     </td>
                                 </tr>
                               </tbody>

@@ -32,7 +32,7 @@ class AdminAbstract extends Mailable
         return new Envelope(
             from: new Address('noreply@ircc.world', 'noreply@ircc.world'),
             replyTo: new Address('ignite@ircc.world', 'ignite@ircc.world'),
-            subject: 'Abstract Submission (IRCC-24)',
+            subject: 'Abstract Submission (IRCC-'.substr((string) \App\Models\LandingPage::currentYear(), -2).')',
         );
     }
     /**

@@ -36,7 +36,7 @@
             }
          </style>
          
-         <h4 style="font-size:21px;font-family:'Arial',sans-serif;color:black;text-align:center;">International Research Conference for Children 2026 (IRCC'26)</h4>
+         <h4 style="font-size:21px;font-family:'Arial',sans-serif;color:black;text-align:center;">International Research Conference for Children {{ \App\Models\LandingPage::currentYear() }} (IRCC'{{ substr((string) \App\Models\LandingPage::currentYear(), -2) }})</h4>
          
          {{-- <p><span class="title-class" style="font-size:21px;font-family:'Arial',sans-serif;color:black;text-align:center;">{{$id}}</span></p> --}}
          
@@ -44,7 +44,7 @@
             $publicRoot = is_dir(base_path('public_html')) ? base_path('public_html') : public_path();
             $stemLogoPath = $publicRoot . '/front/images/logo-stem4girls.png';
             $gyraLogoPath = $publicRoot . '/front/images/logo-gyra.png';
-            $irccLogoPath = $publicRoot . '/front/images/unbound-logo.png';
+            $irccLogoPath = \App\Models\LandingPage::currentLogoPath();
          @endphp
          <table align="center" style="padding-bottom:20px;">
             <tr>

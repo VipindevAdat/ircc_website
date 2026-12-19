@@ -28,7 +28,7 @@ class AdminRegister extends Mailable
         return new Envelope(
             from: new Address('noreply@ircc.world', 'noreply@ircc.world'),
             replyTo: new Address('ignite@ircc.world', 'ignite@ircc.world'),
-            subject: 'New Registration(IRCC24)',
+            subject: 'New Registration(IRCC'.substr((string) \App\Models\LandingPage::currentYear(), -2).')',
         );
     }
 

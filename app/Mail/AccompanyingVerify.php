@@ -28,7 +28,7 @@ class AccompanyingVerify extends Mailable
     {
         return new Envelope(
             from: new Address('ignite@ircc.world', 'ignite@ircc.world'),
-            subject: 'Payment received (IRCC24)',
+            subject: 'Payment received (IRCC'.substr((string) \App\Models\LandingPage::currentYear(), -2).')',
         );
     }
 

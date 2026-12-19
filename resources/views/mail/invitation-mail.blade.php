@@ -309,7 +309,7 @@
             <tbody><tr>
                 <td>
                 {!!$data->mail_body!!}
-                <img  style="height: auto;max-width: 100%;vertical-align: top;overflow-clip-margin: content-box;overflow: clip; " src='https://ircc.world/front/images/unbound-logo1.png' data-bit='iit' tabindex='0'>
+                <img  style="height: auto;max-width: 100%;vertical-align: top;overflow-clip-margin: content-box;overflow: clip; " src='{{ \App\Models\LandingPage::currentLogoUrl() }}' data-bit='iit' tabindex='0'>
                 </td>
             </tr>
                 

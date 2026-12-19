@@ -21,7 +21,7 @@
                   <tr>
                      <td class="header">
                         <a href="{{ route('accounts.dashboard') }}" style="display: inline-block;">
-                           <img src="{{ asset('assets/images/ircc.png') }}" class="logo" alt="IRCC Logo" width="50%">
+                           <img src="{{ \App\Models\LandingPage::currentLogoUrl() }}" class="logo" alt="IRCC Logo" width="50%">
                         </a>
                      </td>
                   </tr>
@@ -310,7 +310,7 @@
                                  <table class="inner-body" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
                                     <tr>
                                        <td class="content-cell" align="center" style="font-size: 12px">
-                                          © {{ date('Y') }} IRCC. All rights reserved.
+                                          © {{ \App\Models\LandingPage::currentYear() }} IRCC. All rights reserved.
                                        </td>
                                     </tr>
                                  </table>

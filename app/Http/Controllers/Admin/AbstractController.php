@@ -401,10 +401,13 @@ class AbstractController extends Controller
             'front/images/logo-gyra.png',
             'front/images/logo-gyra-inverse.png',
         ]);
-        $irccLogoSource = $this->firstExistingImagePath([
-            'front/images/unbound-logo.png',
-            'front/images/unbound-logo1.png',
-        ]);
+        $irccLogoSource = \App\Models\LandingPage::currentLogoPath();
+        if (!is_file($irccLogoSource)) {
+            $irccLogoSource = $this->firstExistingImagePath([
+                'front/images/unbound-logo.png',
+                'front/images/unbound-logo1.png',
+            ]);
+        }
         Log::info('wordDownload: resolved logo paths', [
             'stem' => $stemLogoSource,
             'gyra' => $gyraLogoSource,

@@ -21,7 +21,7 @@ International Research Conference for Children
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-© {{ date('Y') }} IRCC. @lang('All rights reserved.')
+© {{ \App\Models\LandingPage::currentYear() }} IRCC. @lang('All rights reserved.')
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

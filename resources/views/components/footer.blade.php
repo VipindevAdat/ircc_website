@@ -179,7 +179,7 @@
 </div>
 <div class="bottom-footer">
 <div class="container">
-    <div class="copy-right text-center">Copyright &copy; {{date('Y')}} IRCC All rights reserved.</div>
+    <div class="copy-right text-center">Copyright &copy; {{\App\Models\LandingPage::currentYear()}} IRCC All rights reserved.</div>
 </div>
 </div>
 </footer>

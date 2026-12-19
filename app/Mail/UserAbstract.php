@@ -38,8 +38,8 @@ class UserAbstract extends Mailable
     {
         $isDraft = ((int) $this->abstractSubmission->status) === 0;
         $subject = $isDraft
-            ? 'IRCC\'26 — Abstract saved as draft'
-            : 'International Research Conference for Children 2026 (IRCC\'26) — Abstract submitted';
+            ? 'IRCC\''.substr((string) \App\Models\LandingPage::currentYear(), -2).' — Abstract saved as draft'
+            : 'International Research Conference for Children '.\App\Models\LandingPage::currentYear().' (IRCC\''.substr((string) \App\Models\LandingPage::currentYear(), -2).') — Abstract submitted';
 
         return new Envelope(
             from: new Address('noreply@ircc.world', 'noreply@ircc.world'),

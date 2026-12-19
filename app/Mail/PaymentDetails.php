@@ -90,7 +90,7 @@ class PaymentDetails extends Mailable
         return new Envelope(
             from: new Address('noreply@ircc.world', 'noreply@ircc.world'),
             replyTo: new Address('ignite@ircc.world', 'ignite@ircc.world'),
-            subject: 'International Research Conference for Children 2025 (IRCC\'25) - Payment',
+            subject: 'International Research Conference for Children '.\App\Models\LandingPage::currentYear().' (IRCC\''.substr((string) \App\Models\LandingPage::currentYear(), -2).') - Payment',
         );
     }
 

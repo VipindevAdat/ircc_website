@@ -30,7 +30,7 @@ class AccompanyingRegister extends Mailable
     {
         return new Envelope(
             from: new Address('ignite@ircc.world', 'ignite@ircc.world'),
-            subject: 'Accompanying Registration (IRCC24)',
+            subject: 'Accompanying Registration (IRCC'.substr((string) \App\Models\LandingPage::currentYear(), -2).')',
         );
     }
     /**

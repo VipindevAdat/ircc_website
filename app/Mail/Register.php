@@ -49,7 +49,7 @@ class Register extends Mailable
         return new Envelope(
             from: new Address('noreply@ircc.world', 'noreply@ircc.world'),
             replyTo: new Address('ignite@ircc.world', 'ignite@ircc.world'),
-            subject: 'International Research Conference for Children 2026 (IRCC\'25) - Registration',
+            subject: 'International Research Conference for Children '.\App\Models\LandingPage::currentYear().' (IRCC\''.substr((string) \App\Models\LandingPage::currentYear(), -2).') - Registration',
         );
     }
 
