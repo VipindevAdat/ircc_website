@@ -896,6 +896,9 @@ trait GivebutterHelper
         $pendingGyraAdultSubtotal = 0.0;
         /** Dollar savings if RISE150 reprices unpaid regular-rate students to early-bird (same loop as amount payable). */
         $rise150StudentDiscount = 0.0;
+        /** Savings if IGNITE1 charges every unpaid participant a flat price (never raises a price). */
+        $ignite1Discount = 0.0;
+        $ignite1Price = \App\Support\PaymentCoupon::IGNITE1_PRICE;
 
         if ($unpaidParticipantsCount > 0) {
             $participantsSortedNewestFirst = $participants->sortByDesc('created_at')->values();
@@ -910,6 +913,7 @@ trait GivebutterHelper
 
                 if ($isGyra($participant)) {
                     $totalAmountPayable += $gyraPrice;
+                    $ignite1Discount += max(0.0, $gyraPrice - $ignite1Price);
                     if ($role === 'adult') {
                         $pendingGyraAdultCount++;
                         $pendingGyraAdultSubtotal += $gyraPrice;
@@ -926,6 +930,7 @@ trait GivebutterHelper
                     $pendingAdultCount++;
                     $pendingAdultSubtotal += $adultPrice;
                     $totalAmountPayable += $adultPrice;
+                    $ignite1Discount += max(0.0, $adultPrice - $ignite1Price);
                     continue;
                 }
 
@@ -936,10 +941,12 @@ trait GivebutterHelper
                     $pendingStudentCountEarly++;
                     $pendingStudentSubtotalEarly += $studentPriceEarly;
                     $totalAmountPayable += $studentPriceEarly;
+                    $ignite1Discount += max(0.0, $studentPriceEarly - $ignite1Price);
                 } else {
                     $pendingStudentCountRegular++;
                     $pendingStudentSubtotalRegular += $studentPriceRegular;
                     $totalAmountPayable += $studentPriceRegular;
+                    $ignite1Discount += max(0.0, $studentPriceRegular - $ignite1Price);
                     $rise150StudentDiscount += max(0.0, $studentPriceRegular - $studentPriceEarly);
                 }
             }
@@ -993,6 +1000,7 @@ trait GivebutterHelper
             'pendingGyraStudentSubtotal' => number_format($pendingGyraStudentSubtotal, 2),
             'pendingGyraAdultSubtotal' => number_format($pendingGyraAdultSubtotal, 2),
             'rise150_student_discount' => number_format(round($rise150StudentDiscount, 2), 2),
+            'ignite1_discount' => number_format(round($ignite1Discount, 2), 2),
         ];
     }
 }

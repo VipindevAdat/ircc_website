@@ -790,6 +790,9 @@
                             method: 'GET',
                             headers: { 'X-Requested-With': 'XMLHttpRequest' },
                             success: function (data) {
+                                if (data.success && data.payment_summary && data.payment_summary.ignite1_discount !== undefined) {
+                                    window.IRCC_IGNITE1_DISCOUNT = parseFloat(String(data.payment_summary.ignite1_discount).replace(/,/g, '')) || 0;
+                                }
                                 if (data.success && typeof data.rise150_student_discount !== 'undefined') {
                                     window.IRCC_RISE150_STUDENT_DISCOUNT = parseFloat(data.rise150_student_discount) || 0;
                                 }
@@ -1042,6 +1045,8 @@
     // ========== COUPON CODE HANDLER (defined in parent page so it always works for AJAX-loaded content) ==========
     window.IRCC_RISE150_STUDENT_DISCOUNT = {{ number_format((float) ($rise150_student_discount ?? 0), 2, '.', '') }};
     window.IRCC_RISE150_LABEL = @json(\App\Support\PaymentCoupon::RISE150_LABEL);
+    window.IRCC_IGNITE1_DISCOUNT = {{ number_format((float) str_replace(',', '', isset($payment_summary) ? ($payment_summary['ignite1_discount'] ?? '0') : '0'), 2, '.', '') }};
+    window.IRCC_IGNITE1_LABEL = @json(\App\Support\PaymentCoupon::IGNITE1_LABEL);
     @php
         $__sIdx = isset($payment_summary) ? (float) str_replace(',', '', $payment_summary['studentAmountPayable'] ?? '0') : 0.0;
         $__aIdx = isset($payment_summary) ? (float) str_replace(',', '', $payment_summary['adultAmountPayable'] ?? '0') : 0.0;
@@ -1073,6 +1078,12 @@
                 discountAmount = rise;
                 finalAmount = Math.round((adult + student - discountAmount) * 100) / 100;
                 discountLabel = window.IRCC_RISE150_LABEL || 'RISE early bird benefit activated';
+                } else if (coupon.type === 'ignite_per_head') {
+                    var ign = Math.min(parseFloat(window.IRCC_IGNITE1_DISCOUNT) || 0, originalTotal);
+                    ign = Math.round(ign * 100) / 100;
+                    discountAmount = ign;
+                    finalAmount = Math.round((originalTotal - discountAmount) * 100) / 100;
+                    discountLabel = window.IRCC_IGNITE1_LABEL || 'IGNITE1 rate: Rs. 1000 per participant';
             } else {
                 discountAmount = Math.round((student * coupon.discount / 100) * 100) / 100;
                 finalAmount = Math.round((adult + student - discountAmount) * 100) / 100;
@@ -1088,7 +1099,8 @@
         'Save25': { discount: 25, type: 'percent' },
         'RISE150': { type: 'rise_student' },
         'LIFO10': { discount: 10, type: 'percent' },
-        'IRCC1': { type: 'fixed_total', finalAmount: 1 }
+        'IRCC1': { type: 'fixed_total', finalAmount: 1 },
+        'IGNITE1': { type: 'ignite_per_head' }
     };
 
     // Universal coupon apply function
@@ -1113,6 +1125,7 @@
         else if (code === 'RISE150') normalized = 'RISE150';
         else if (code === 'LIFO10') normalized = 'LIFO10';
         else if (code === 'IRCC1') normalized = 'IRCC1';
+        else if (code === 'IGNITE1') normalized = 'IGNITE1';
 
         var coupon = window.couponCodes[normalized];
         if (!coupon) {
