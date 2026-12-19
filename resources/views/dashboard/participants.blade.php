@@ -199,7 +199,7 @@
                             </div>
                                                     
                             <div style="font-size: 16px; color: #333; text-align: center;">
-                            <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of ${{$paymentApprovePending->amount}} recorded;</p> -->
+                            <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of Rs. {{$paymentApprovePending->amount}} recorded;</p> -->
                             <p>Your registration is subject to verification and will be approved within 24 hrs</p>
                             </div>
                         
@@ -413,7 +413,7 @@
                                         <div class="participant-age-warning" id="age_warning0" style="display: none;">
                                             <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                                                 <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                                                    <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                                                    <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is Rs. 50. You will not be able to remove yourself from the participants list while there is a student under 12.
                                             </div>
                                         </div>
                                     </div>
@@ -458,7 +458,7 @@
                             <div style="font-size: 16px; color: #333;">
                                 <p>
                                     Once you add all participants, proceed with payment.<br>
-                                    <strong>Pricing:</strong> Student Participants: ${{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: ${{ $payment_summary['adultPrice'] ?? '50.00' }}
+                                    <strong>Pricing:</strong> Student Participants: Rs. {{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: Rs. {{ $payment_summary['adultPrice'] ?? '50.00' }}
                                 </p>
                             </div>
                         </div>
@@ -468,13 +468,13 @@
                                     @if(!$payments->isEmpty())
                                         <p style="margin-bottom: 15px">
                                             <span>Amount Paid</span>
-                                            <span class="float-end">${{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
+                                            <span class="float-end">Rs. {{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
                                         </p>
                                     @endif
                                     <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                     <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                                         <span>Total Amount Payable</span>
-                                        <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
+                                        <span class="float-end">Rs. {{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
                                     </p>
                                     {{-- Pricing breakdown is shown only on the Make Payment page --}}
 
@@ -498,7 +498,7 @@
                                          <div class="row d-flex justify-content-center mt-3">
                                             @if($payment_summary['paidAmount']>0)
                                             <div class="col-md-4" style="display: flex; justify-content: center;">
-                                                <p style="font-weight: bold;"> Total Amount Paid: ${{ $payment_summary['paidAmount'] }}</p>
+                                                <p style="font-weight: bold;"> Total Amount Paid: Rs. {{ $payment_summary['paidAmount'] }}</p>
                                             </div>
                                             @endif
                                           
@@ -549,7 +549,7 @@
                 <div style="font-size: 16px; color: #333;">
                     <p>
                         Once you add all participants <a href="#">click here</a> to proceed with payment.<br>
-                        <strong>Pricing:</strong> Student Participants: ${{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: ${{ $payment_summary['adultPrice'] ?? '50.00' }}
+                        <strong>Pricing:</strong> Student Participants: Rs. {{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: Rs. {{ $payment_summary['adultPrice'] ?? '50.00' }}
                     </p>
                 </div>
                 @if(isset($user->participants))
@@ -705,11 +705,11 @@
             
             if (role === 'student' && age > 0) {
                 if (age < 12) {
-                    // Show alert about mandatory adult participant and $50 fee
+                    // Show alert about mandatory adult participant and Rs. 50 fee
                     $('#age_warning' + index).html(`
                         <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                             <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                            <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                            <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is Rs. 50. You will not be able to remove yourself from the participants list while there is a student under 12.
                         </div>
                     `).show();
                     checkAdultRequirement();
@@ -1049,7 +1049,7 @@
                                     <div class="participant-age-warning" id="age_warning${newIndex}" style="display: none;">
                                         <div class="alert" style="margin-bottom: 0; padding: 10px; background-color: #fef0ed; border-left: 4px solid #F15B43; border-radius: 4px; color: #333;">
                                             <i class="fas fa-exclamation-triangle" style="color: #F15B43;"></i> 
-                                                <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is $50. You will not be able to remove yourself from the participants list while there is a student under 12.
+                                                <strong style="color: #d94a35;">Important:</strong> Since you are adding a student under 12, you will be automatically added as an adult participant. Adult participant fee is Rs. 50. You will not be able to remove yourself from the participants list while there is a student under 12.
                                         </div>
                                     </div>
                                 </div>
@@ -1168,7 +1168,7 @@
                                 if (result.auto_added_registered_user) {
                                     swal({
                                         title: "Participant Added",
-                                        text: "An adult participant (you) has been auto-added. Fee: $50.",
+                                        text: "An adult participant (you) has been auto-added. Fee: Rs. 50.",
                                         icon: "warning",
                                         button: {
                                             text: "OK",

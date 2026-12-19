@@ -47,12 +47,12 @@
                                  <h2 style="font-size: 40px;">Payment Rejected</h2>
                             </div>
                             <div style="font-size: 16px; color: #333; text-align: center;">
-                            <p>Payment with  Reference{{$paymentApproveRejected->payment_reference}} and amount  ${{$paymentApproveRejected->amount}} is rejected.</p>
+                            <p>Payment with  Reference{{$paymentApproveRejected->payment_reference}} and amount  Rs. {{$paymentApproveRejected->amount}} is rejected.</p>
                             </div>
                             @if($payment_summary['amountPayable']>0)
                             <div class="col-md-12 d-flex justify-content-center">
                                 <h5 style="font-weight: bold;">
-                                    Payment Pending : ${{$payment_summary['amountPayable'] }}
+                                    Payment Pending : Rs. {{$payment_summary['amountPayable'] }}
                                 </h5>
                             </div>
                             <div class="d-flex justify-content-center align-items-center mt-3 mb-5">

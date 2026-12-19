@@ -18,7 +18,7 @@
                             </div>
                                                     
                             <div style="font-size: 16px; color: #333; text-align: center;">
-                            <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of ${{$paymentApprovePending->amount}} recorded;</p> -->
+                            <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of Rs. {{$paymentApprovePending->amount}} recorded;</p> -->
                             <p>Your registration is subject to verification and will be approved within 24 hrs</p>
                             </div>
                         
@@ -83,7 +83,7 @@
                             <div class="col-md-12 text-center">
                             <p>
                                 Once you add all participants, proceed with payment.<br>
-                                <strong>Pricing:</strong> Student Participants: ${{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: ${{ $payment_summary['adultPrice'] ?? '50.00' }}
+                                <strong>Pricing:</strong> Student Participants: Rs. {{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: Rs. {{ $payment_summary['adultPrice'] ?? '50.00' }}
                                 <br>
                             </p>
                                 <a href="#" class="dynamic-link btn outline-round" style="padding: 10px 18px;"
@@ -152,17 +152,17 @@
                             @endif
                                 @if($payment_summary['amountPayable']>0)
                                 <div class="col-md-6" style="display: flex; justify-content: center;">
-                                    <p style="font-weight: bold;">Amount Payable: ${{ $payment_summary['amountPayable'] }}</p>
+                                    <p style="font-weight: bold;">Amount Payable: Rs. {{ $payment_summary['amountPayable'] }}</p>
                                 </div>
                                 @endif
                                 @if($payment_summary['paidAmount'])
                                 <div class="col-md-6" style="display: flex; justify-content: center;">
-                                    <p style="font-weight: bold;"> Total Amount Paid: ${{ $payment_summary['paidAmount'] }}</p>
+                                    <p style="font-weight: bold;"> Total Amount Paid: Rs. {{ $payment_summary['paidAmount'] }}</p>
                                 </div>
                                 @endif
                                 {{-- @if($payment_summary['refund'])
                                 <div class="col-md-4" style="display: flex; justify-content: center;">
-                                    <p style="font-weight: bold;"> Refund Amount: ${{ $payment_summary['refund'] }}</p>
+                                    <p style="font-weight: bold;"> Refund Amount: Rs. {{ $payment_summary['refund'] }}</p>
                                 </div>
                                 @endif --}}
                         </div>
@@ -177,7 +177,7 @@
                         @if($payment_summary['amountPayable']>0)
                             <div class="col-md-12 d-flex justify-content-center">
                                 <h5 style="font-weight: bold;">
-                                    Payment Pending : ${{$payment_summary['amountPayable'] }}
+                                    Payment Pending : Rs. {{$payment_summary['amountPayable'] }}
                                 </h5>
                             </div>
                             <div class="d-flex justify-content-center align-items-center mt-3">
@@ -190,7 +190,7 @@
                         {{-- @if($payment_summary['refund'])
                             <div class="col-md-12 d-flex justify-content-center">
                                 <h5 style="font-weight: bold;">
-                                    Refund Amount : ${{$payment_summary['refund'] }}
+                                    Refund Amount : Rs. {{$payment_summary['refund'] }}
                                 </h5>
                             </div>
                         @endif
@@ -234,7 +234,7 @@
                                                 <td>{{ $payment->payment_mode == 'Direct Bank Transfer' ? $payment->payment_reference : $payment->transaction_id }}</td>
                                                 <td>{{ $payment->payment_mode == 'Direct Bank Transfer' ? $payment->payment_date :  Carbon\Carbon::parse($payment->transaction_date)->format('d-M-Y h:h A') }}</td>
                                                 <td>{{ $payment->participants }}</td>
-                                                <td>${{ $payment->payment_mode == 'Direct Bank Transfer' ?number_format($payment->amount,2):number_format($payment->paid_amount,2)}}</td>
+                                                <td>Rs. {{ $payment->payment_mode == 'Direct Bank Transfer' ?number_format($payment->amount,2):number_format($payment->paid_amount,2)}}</td>
                                                 <td style="font-weight:500;{{$status=='Completed'?'color:green':'color:red'}}">{{$payment->status?$payment->status->status:'Pending' }}</td>
                                                 <td>{{ $payment->created_at }}</td>
                                             </tr>
