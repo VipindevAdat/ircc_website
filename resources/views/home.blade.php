@@ -985,7 +985,9 @@
                            <a href="{{route('login')}}" class="button-round">Login</a>
                         @endif
                         <a href="{{route('guidelines')}}" class="button-round">Guidelines</a>
+                        {{-- Awards button hidden for now
                         <a href="{{route('awards')}}" class="button-round">Awards</a>
+                        --}}
                         {{-- <a href="{{route('venue-and-accommodation')}}" class="button-round">How to Reach Venue </a>
                         --}}
                      </div>

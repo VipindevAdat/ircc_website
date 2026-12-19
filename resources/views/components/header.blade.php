@@ -93,19 +93,26 @@
                   <li class="nav-sidebar">
                      <a href="{{route('guidelines')}}">Guidelines</a>
                   </li>
-                  <!-- Conference Dropdown Group: Speakers, Program Schedule, Committee -->
+                  <!-- Conference Dropdown Group: Speakers, Program Schedule, Committee, Awards -->
                   <li class="menu-item-has-children">
                      <a href="#">Conference</a>
                      <ul>
                         <li>
                            <a href="{{route('speakers')}}">Speakers</a>
                         </li>
+                        {{-- Program Schedule hidden for now (remove this comment wrapper to show again)
                         <li>
                            <a href="{{route('program-schedule')}}">Program Schedule</a>
                         </li>
+                        --}}
                         <li>
                            <a href="{{route('committee')}}">Committee</a>
                         </li>
+                        {{-- Awards hidden for now (remove this comment wrapper to show again)
+                        <li>
+                           <a href="{{route('awards')}}">Awards</a>
+                        </li>
+                        --}}
                         {{-- Donation hidden for now
                         <li>
                            <a href="{{route('donation')}}">Donation</a>
@@ -113,13 +120,10 @@
                         --}}
                      </ul>
                   </li>
-                  <!-- Media Dropdown Group: Awards, Gallery -->
+                  <!-- Media Dropdown Group: Gallery -->
                   <li class="menu-item-has-children">
                      <a href="#">Media</a>
                      <ul>
-                        <li>
-                           <a href="{{route('awards')}}">Awards</a>
-                        </li>
                         <li>
                            <a href="{{route('gallery')}}">Gallery</a>
                         </li>
