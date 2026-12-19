@@ -125,6 +125,9 @@
                      <a href="#">Media</a>
                      <ul>
                         <li>
+                           <a href="{{route('abstract-book')}}">Abstract Books</a>
+                        </li>
+                        <li>
                            <a href="{{route('gallery')}}">Gallery</a>
                         </li>
                      </ul>
