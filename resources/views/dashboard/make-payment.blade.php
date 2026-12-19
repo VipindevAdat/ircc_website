@@ -27,7 +27,7 @@
                             @if($payment_summary['paidAmount']>0)
                                 <div class="col-md-12 d-flex justify-content-center">
                                     <h5 style="font-weight: bold;">
-                                        Total Amount Paid : ${{$payment_summary['paidAmount'] }}
+                                        Total Amount Paid : Rs. {{$payment_summary['paidAmount'] }}
                                     </h5>
                                 </div>
                             @endif
@@ -57,7 +57,7 @@
                             </div>
                                                     
                             <div style="font-size: 16px; color: #333; text-align: center;">
-                            <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of ${{$paymentApprovePending->amount}} recorded;</p> -->
+                            <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of Rs. {{$paymentApprovePending->amount}} recorded;</p> -->
                             <p>Your registration is subject to verification and will be approved within 24 hrs</p>
                             </div>
                         
@@ -177,7 +177,7 @@
                                     @if(!$payments->isEmpty())
                                         <p style="margin-bottom: 15px">
                                             <span>Amount Paid</span>
-                                            <span class="float-end">${{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
+                                            <span class="float-end">Rs. {{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
                                         </p>
                                     @endif
                                     @php
@@ -220,15 +220,15 @@
                                         @foreach($breakdownLines as $line)
                                             @if($line['count'] > 0)
                                                 <p style="margin-bottom: 8px; font-size: 14px;">
-                                                    <span>{{ $line['count'] }} {{ $line['label'] }}{{ $line['count'] > 1 ? 's' : '' }}{{ $line['suffix'] ?? '' }} × ${{ $line['price'] }}</span>
-                                                    <span class="float-end">${{ $line['subtotal'] }}</span>
+                                                    <span>{{ $line['count'] }} {{ $line['label'] }}{{ $line['count'] > 1 ? 's' : '' }}{{ $line['suffix'] ?? '' }} × Rs. {{ $line['price'] }}</span>
+                                                    <span class="float-end">Rs. {{ $line['subtotal'] }}</span>
                                                 </p>
                                             @endif
                                         @endforeach
                                     @else
                                     <p style="font-size: 16px; margin-bottom: 15px">
                                         <span>Amount Per Participant</span>
-                                            <span class="float-end">${{ $payment_summary['amountPerHead'] ?? '0.00' }}</span>
+                                            <span class="float-end">Rs. {{ $payment_summary['amountPerHead'] ?? '0.00' }}</span>
                                     </p>
                                     @endif
                                     
@@ -251,7 +251,7 @@
                                         @if(isset($payment_summary['paidAmount']) && (float)str_replace(',', '', $payment_summary['paidAmount']) > 0)
                                         <p style="margin: 0; font-size: 16px;">
                                             <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                                                <span class="float-end"> ${{ $payment_summary['paidAmount'] }}</span>
+                                                <span class="float-end"> Rs. {{ $payment_summary['paidAmount'] }}</span>
                                         </p>
                                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                         @endif
@@ -287,7 +287,7 @@
                                                     if (isNaN(finalAmount)) finalAmount = 1;
                                                     discountAmount = Math.round((originalTotal - finalAmount) * 100) / 100;
                                                     if (discountAmount < 0) discountAmount = 0;
-                                                    discountLabel = 'Fixed price: $' + finalAmount.toFixed(2);
+                                                    discountLabel = 'Fixed price: Rs. ' + finalAmount.toFixed(2);
                                                 } else if (coupon.type === 'rise_student') {
                                                     var rise = Math.min(parseFloat(window.IRCC_RISE150_STUDENT_DISCOUNT) || 0, student);
                                                     rise = Math.round(rise * 100) / 100;
@@ -380,11 +380,11 @@
                                                     
                                                     $('#' + messageId).html('<span style="color: #198754; font-weight: 600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + discountLabel + '</span>');
                                                     $('#' + discountId).show();
-                                                    $('#' + amountId).text('-$' + discountAmount.toFixed(2) + ' (' + discountLabel + ')');
-                                                    $('#' + amountPayableId).text('$' + finalAmount.toFixed(2));
+                                                    $('#' + amountId).text('-Rs. ' + discountAmount.toFixed(2) + ' (' + discountLabel + ')');
+                                                    $('#' + amountPayableId).text('Rs. ' + finalAmount.toFixed(2));
                                                     
-                                                    if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('$' + finalAmount.toFixed(2));
-                                                    if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('$' + finalAmount.toFixed(2));
+                                                    if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
+                                                    if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('Rs. ' + finalAmount.toFixed(2));
                                                     
                                                     console.log('Coupon applied successfully:', couponCode, discountAmount, finalAmount);
                                                     return true;
@@ -413,14 +413,14 @@
                                         
                                         <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                                             <span>Total Amount Payable</span>
-                                            <span class="float-end" id="summary-amount-payable">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
+                                            <span class="float-end" id="summary-amount-payable">Rs. {{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
                                         </p>
                                     @else
                                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                         @if(isset($payment_summary['paidAmount']) && (float)str_replace(',', '', $payment_summary['paidAmount']) > 0)
                                         <p style="margin: 0; font-size: 16px;">
                                             <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                                            <span class="float-end"> ${{ $payment_summary['paidAmount'] }}</span>
+                                            <span class="float-end"> Rs. {{ $payment_summary['paidAmount'] }}</span>
                                         </p>
                                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                         @endif
@@ -444,7 +444,7 @@
                                         
                                         <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                                             <span>Total Amount Payable</span>
-                                                <span class="float-end" id="summary-amount-payable-2">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
+                                                <span class="float-end" id="summary-amount-payable-2">Rs. {{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
                                         </p>
                                         @endif
                                     @endif
@@ -453,11 +453,11 @@
                                 @if (!$payments->isEmpty()) 
                                     <p style="margin-bottom: 15px">
                                         <span>Amount Paid</span>
-                                        <span class="float-end">${{ $payment_summary['paidAmount'] }}</span>
+                                        <span class="float-end">Rs. {{ $payment_summary['paidAmount'] }}</span>
                                     </p>
                                     <p style="margin-bottom: 15px">
                                         <span>Amount Per Participant</span>
-                                        <span class="float-end">${{$payment_summary['amountPerHead'] }}</span>
+                                        <span class="float-end">Rs. {{$payment_summary['amountPerHead'] }}</span>
                                     </p>
                                     @if($participantsCount>0)
                                     <p style="margin-bottom: 15px">
@@ -472,12 +472,12 @@
                                     <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                     <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                                         <span>Total Amount Payable</span>
-                                        <span class="float-end">${{ $payment_summary['amountPayable'] }}</span>
+                                        <span class="float-end">Rs. {{ $payment_summary['amountPayable'] }}</span>
                                     </p>
                                 @else
                                     <p style="margin-bottom: 15px">
                                         <span>Amount Per Participant</span>
-                                        <span class="float-end">${{ $payment_summary['amountPerHead']}}</span>
+                                        <span class="float-end">Rs. {{ $payment_summary['amountPerHead']}}</span>
                                     </p>
                                     @if($participantsCount>0)
                                     <p style="margin: 0;">
@@ -489,17 +489,17 @@
                                     @if($payment_summary['subTotal']>0)
                                     <p style="margin: 0;">
                                         <span style="font-size: 16px; font-weight: bold;">Sub Total</span>
-                                        <span id="dynamic-total-amount" class="float-end">${{  $payment_summary['subTotal'] }}</span>
+                                        <span id="dynamic-total-amount" class="float-end">Rs. {{  $payment_summary['subTotal'] }}</span>
                                     </p>
                                     @endif
                                     <p style="margin: 0; font-size: 16px;">
                                         <span>Registered user Fee <span style="font-size: 12px"> ( {{$user->email}} )</span></span>
-                                        <span class="float-end">+ ${{ number_format($registrationFee,2) }}</span>
+                                        <span class="float-end">+ Rs. {{ number_format($registrationFee,2) }}</span>
                                     </p>
                                     <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                     <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                                         <span>Total Amount Payable</span>
-                                        <span class="float-end">${{ $payment_summary['amountPayable'] }}</span>
+                                        <span class="float-end">Rs. {{ $payment_summary['amountPayable'] }}</span>
                                     </p>
                                 @endif
                             </div>                             -->
@@ -585,12 +585,12 @@
                                                         @if(!$payments->isEmpty())
                                                             <p style="margin-bottom: 8px;">
                                                                 <span>Amount Paid</span>
-                                                                <span class="float-end"><strong id="modal-paid-amount">${{ $payment_summary['paidAmount'] }}</strong></span>
+                                                                <span class="float-end"><strong id="modal-paid-amount">Rs. {{ $payment_summary['paidAmount'] }}</strong></span>
                                                             </p>
                                                         @endif
                                                         <p style="margin-bottom: 8px;">
                                                             <span>Amount Per Participant</span>
-                                                            <span class="float-end" id="modal-amount-per-head">${{ $payment_summary['amountPerHead'] }}</span>
+                                                            <span class="float-end" id="modal-amount-per-head">Rs. {{ $payment_summary['amountPerHead'] }}</span>
                                                         </p>
                                                         @if($participantsCount>0)
                                                         <p style="margin-bottom: 8px;">
@@ -601,7 +601,7 @@
                                                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                                         <p style="font-size: 18px; font-weight: bold; margin-bottom: 8px;">
                                                             <span>Subtotal</span>
-                                                            <span class="float-end" style="color: #333; font-size: 18px;" id="modal-subtotal">${{ $payment_summary['amountPayable'] }}</span>
+                                                            <span class="float-end" style="color: #333; font-size: 18px;" id="modal-subtotal">Rs. {{ $payment_summary['amountPayable'] }}</span>
                                                         </p>
                                                         
                                                         <!-- Coupon Code Section (no examples shown) -->
@@ -623,7 +623,7 @@
                                                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                                                         <p style="font-size: 18px; font-weight: bold; margin-bottom: 0;">
                                                             <span>Total Amount Payable</span>
-                                                            <span class="float-end" style="color: #f15b43; font-size: 20px;" id="modal-amount-payable">${{ $payment_summary['amountPayable'] }}</span>
+                                                            <span class="float-end" style="color: #f15b43; font-size: 20px;" id="modal-amount-payable">Rs. {{ $payment_summary['amountPayable'] }}</span>
                                                         </p>
                                                     </div>
                                                     <div class="alert alert-info" style="margin-bottom: 20px;">
@@ -756,7 +756,7 @@
                                 @endif
                                 <div class="row d-flex justify-content-center mt-3">
                                     <div class="col-md-6" style="display: flex; justify-content: center;">
-                                        <p style="font-weight: bold;">Amount Paid: ${{ $payment_summary['paidAmount']}}</p>
+                                        <p style="font-weight: bold;">Amount Paid: Rs. {{ $payment_summary['paidAmount']}}</p>
                                     </div>
                                     <!-- <div class="col-md-6">
                                         <p style="font-weight: bold;">Payment Mode: {{ $payments->first()->payment_mode }}</p>
@@ -935,7 +935,7 @@
                 if (isNaN(finalAmount)) finalAmount = 1;
                 discountAmount = Math.round((originalTotal - finalAmount) * 100) / 100;
                 if (discountAmount < 0) discountAmount = 0;
-                discountLabel = 'Fixed price: $' + finalAmount.toFixed(2);
+                discountLabel = 'Fixed price: Rs. ' + finalAmount.toFixed(2);
             } else if (coupon.type === 'rise_student') {
                 var rise = Math.min(parseFloat(window.IRCC_RISE150_STUDENT_DISCOUNT) || 0, student);
                 rise = Math.round(rise * 100) / 100;
@@ -1053,17 +1053,17 @@
             // Update UI
             $('#' + messageId).html('<span style="color: #198754; font-weight: 600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + discountLabel + '</span>');
             $('#' + discountId).show();
-            $('#' + amountId).text('-$' + discountAmount.toFixed(2) + ' (' + discountLabel + ')');
+            $('#' + amountId).text('-Rs. ' + discountAmount.toFixed(2) + ' (' + discountLabel + ')');
 
             // Update amount payable
-            $('#' + amountPayableId).text('$' + finalAmount.toFixed(2));
+            $('#' + amountPayableId).text('Rs. ' + finalAmount.toFixed(2));
 
             // Also update modal if it exists
             if ($('#modal-amount-payable').length) {
-                $('#modal-amount-payable').text('$' + finalAmount.toFixed(2));
+                $('#modal-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
             }
             if ($('#summary-amount-payable-2').length) {
-                $('#summary-amount-payable-2').text('$' + finalAmount.toFixed(2));
+                $('#summary-amount-payable-2').text('Rs. ' + finalAmount.toFixed(2));
                                 }
 
             // Copy to modal coupon field if it exists
@@ -1326,7 +1326,7 @@
                             popupWindow.document.write('.pay-note{background:#FFF3CD;border-bottom:1px solid #FFECB5;padding:8px 16px;font-size:12px;color:#664D03;text-align:center}');
                             popupWindow.document.write('#gb-frame{width:100%;border:none;height:calc(100vh - 92px)}');
                             popupWindow.document.write('</style></head><body>');
-                            popupWindow.document.write('<div class="pay-hdr"><h2>IRCC Conference Payment</h2><div class="amt">Amount: $' + finalAmount + '</div></div>');
+                            popupWindow.document.write('<div class="pay-hdr"><h2>IRCC Conference Payment</h2><div class="amt">Amount: Rs. ' + finalAmount + '</div></div>');
                             popupWindow.document.write('<div class="pay-note"><strong>Important:</strong> Please <strong>uncheck</strong> &quot;I want to cover fees&quot; and set <strong>Additional Donation to $0</strong> to avoid extra charges.</div>');
                             popupWindow.document.write('<iframe id="gb-frame" src="' + finalUrl + '"></iframe>');
                             popupWindow.document.write('</body></html>');
@@ -1475,7 +1475,7 @@
             if (fullModal > 0) {
                 window.originalAmount = fullModal;
                 originalAmount = fullModal;
-                $('#modal-subtotal').text('$' + fullModal.toFixed(2));
+                $('#modal-subtotal').text('Rs. ' + fullModal.toFixed(2));
                 console.log('Coupon system initialized with amount:', fullModal);
             }
 
@@ -1487,9 +1487,9 @@
                     const syncLabel = prSync.discountLabel;
                     $('#coupon-message').html('<span style="color: #198754; font-weight: 600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + syncLabel + '</span>');
                     $('#coupon-discount').show();
-                    $('#discount-amount').text('-$' + prSync.discountAmount.toFixed(2) + ' (' + syncLabel + ')');
-                    $('#modal-amount-payable').text('$' + prSync.finalAmount.toFixed(2));
-                    $('#modal-subtotal').text('$' + prSync.originalTotal.toFixed(2));
+                    $('#discount-amount').text('-Rs. ' + prSync.discountAmount.toFixed(2) + ' (' + syncLabel + ')');
+                    $('#modal-amount-payable').text('Rs. ' + prSync.finalAmount.toFixed(2));
+                    $('#modal-subtotal').text('Rs. ' + prSync.originalTotal.toFixed(2));
                 }
             }
             $('#open-payment-popup-btn').off('click').on('click', function(e) {
@@ -1741,20 +1741,20 @@
                                 
                                 // Update payment summary in modal
                                 if (response.hasPayments && response.paidAmount > 0) {
-                                    $('#modal-paid-amount').text('$' + response.paidAmount);
+                                    $('#modal-paid-amount').text('Rs. ' + response.paidAmount);
                                     $('#payment-summary-box p:has(#modal-paid-amount)').show();
                                 } else {
                                     $('#payment-summary-box p:has(#modal-paid-amount)').hide();
                                 }
                                 
                                 if (summary.amountPerHead) {
-                                    $('#modal-amount-per-head').text('$' + summary.amountPerHead);
+                                    $('#modal-amount-per-head').text('Rs. ' + summary.amountPerHead);
                                 }
                                 if (response.participantsCount !== undefined) {
                                     $('#modal-participants-count').text(response.participantsCount);
                                 }
                                 if (summary.amountPayable) {
-                                    $('#modal-amount-payable').text('$' + summary.amountPayable);
+                                    $('#modal-amount-payable').text('Rs. ' + summary.amountPayable);
                                     
                                     // Update widget amount
                                     const widget = document.querySelector('#payment-confirmation-modal givebutter-widget');
@@ -1821,7 +1821,7 @@
                                 
                                 // Update Amount Paid
                                 if (response.hasPayments && response.paidAmount > 0) {
-                                    $('#modal-paid-amount').text('$' + response.paidAmount);
+                                    $('#modal-paid-amount').text('Rs. ' + response.paidAmount);
                                     // Show the Amount Paid row if it was hidden
                                     $('#payment-summary-box p:has(#modal-paid-amount)').show();
                                 } else {
@@ -1830,7 +1830,7 @@
                                 
                                 // Update Amount Per Participant
                                 if (summary.amountPerHead) {
-                                    $('#modal-amount-per-head').text('$' + summary.amountPerHead);
+                                    $('#modal-amount-per-head').text('Rs. ' + summary.amountPerHead);
                                 }
                                 
                                 // Update Number of Participants
@@ -1840,7 +1840,7 @@
                                 
                                 // Update Total Amount Payable
                                 if (summary.amountPayable) {
-                                    $('#modal-amount-payable').text('$' + summary.amountPayable);
+                                    $('#modal-amount-payable').text('Rs. ' + summary.amountPayable);
                                     
                                     // Update widget amount
                                     const widget = document.querySelector('#payment-confirmation-modal givebutter-widget');
@@ -2014,15 +2014,15 @@
                                     
                                     // Update payment summary in modal (for next time it opens)
                                     if (response.hasPayments && response.paidAmount > 0) {
-                                        $('#modal-paid-amount').text('$' + response.paidAmount);
+                                        $('#modal-paid-amount').text('Rs. ' + response.paidAmount);
                                         $('#payment-summary-box p:has(#modal-paid-amount)').show();
                                     } else {
                                         $('#payment-summary-box p:has(#modal-paid-amount)').hide();
                                     }
                                     
-                                    $('#modal-amount-per-head').text('$' + summary.amountPerHead);
+                                    $('#modal-amount-per-head').text('Rs. ' + summary.amountPerHead);
                                     $('#modal-participants-count').text(response.participantsCount);
-                                    $('#modal-amount-payable').text('$' + summary.amountPayable);
+                                    $('#modal-amount-payable').text('Rs. ' + summary.amountPayable);
                                     
                                     // Update widget amount for next time
                                     const widget = document.querySelector('#payment-confirmation-modal givebutter-widget');
@@ -2582,7 +2582,7 @@
                     window.originalAmount = full;
                     originalAmount = full;
                     if ($('#modal-subtotal').length) {
-                        $('#modal-subtotal').text('$' + full.toFixed(2));
+                        $('#modal-subtotal').text('Rs. ' + full.toFixed(2));
                     }
                     console.log('Updated originalAmount (student+adult payable):', full);
                 }
@@ -2651,7 +2651,7 @@
             window.discountAmount = discountAmount;
             couponMessage.html('<span style="color: #198754; font-weight: 600;"><i class="fas fa-check-circle"></i> Coupon "' + couponCode + '" applied! ' + discountLabel + '</span>');
             couponDiscount.show();
-            discountAmountSpan.text('-$' + discountAmount.toFixed(2) + ' (' + discountLabel + ')');
+            discountAmountSpan.text('-Rs. ' + discountAmount.toFixed(2) + ' (' + discountLabel + ')');
             
             // Update payment amounts
             updatePaymentAmounts(finalAmount);
@@ -2699,12 +2699,12 @@
             const sub = (typeof window.originalAmount === 'number' && window.originalAmount > 0)
                 ? window.originalAmount
                 : ((parseFloat(window.IRCC_STUDENT_AMOUNT_PAYABLE) || 0) + (parseFloat(window.IRCC_ADULT_AMOUNT_PAYABLE) || 0));
-            $('#modal-amount-payable').text('$' + finalAmount.toFixed(2));
-            $('#modal-subtotal').text('$' + sub.toFixed(2));
+            $('#modal-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
+            $('#modal-subtotal').text('Rs. ' + sub.toFixed(2));
             
             // Update summary amount payable
-            $('#summary-amount-payable').text('$' + finalAmount.toFixed(2));
-            $('#summary-amount-payable-2').text('$' + finalAmount.toFixed(2));
+            $('#summary-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
+            $('#summary-amount-payable-2').text('Rs. ' + finalAmount.toFixed(2));
             
             // Update Givebutter widget amount if it exists
             const widget = document.querySelector('#payment-confirmation-modal givebutter-widget');
@@ -2804,21 +2804,21 @@
             // Update UI
             couponMessage.html('<span style="color: #198754; font-weight: 600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + summaryDiscountLabel + '</span>');
             couponDiscount.show();
-            discountAmountSpan.text('-$' + summaryDiscountAmount.toFixed(2) + ' (' + summaryDiscountLabel + ')');
+            discountAmountSpan.text('-Rs. ' + summaryDiscountAmount.toFixed(2) + ' (' + summaryDiscountLabel + ')');
             
             // Update summary amount payable
-            $('#' + amountPayableId).text('$' + finalAmount.toFixed(2));
+            $('#' + amountPayableId).text('Rs. ' + finalAmount.toFixed(2));
             
             // Also sync to modal if it exists
-            $('#modal-amount-payable').text('$' + finalAmount.toFixed(2));
-            $('#modal-subtotal').text('$' + originalAmount.toFixed(2));
+            $('#modal-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
+            $('#modal-subtotal').text('Rs. ' + originalAmount.toFixed(2));
             
             // Sync coupon to modal coupon input if modal is open
             if ($('#coupon_code').length) {
                 $('#coupon_code').val(couponCode);
                 $('#coupon-message').html('<span style="color: #198754; font-weight: 600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + summaryDiscountLabel + '</span>');
                 $('#coupon-discount').show();
-                $('#discount-amount').text('-$' + summaryDiscountAmount.toFixed(2) + ' (' + summaryDiscountLabel + ')');
+                $('#discount-amount').text('-Rs. ' + summaryDiscountAmount.toFixed(2) + ' (' + summaryDiscountLabel + ')');
             }
             
             console.log('Summary coupon applied:', {
@@ -2858,9 +2858,9 @@
             }
             
             // Reset amounts
-            $('#' + amountPayableId).text('$' + originalAmountValue.toFixed(2));
-            $('#modal-amount-payable').text('$' + originalAmountValue.toFixed(2));
-            $('#modal-subtotal').text('$' + originalAmountValue.toFixed(2));
+            $('#' + amountPayableId).text('Rs. ' + originalAmountValue.toFixed(2));
+            $('#modal-amount-payable').text('Rs. ' + originalAmountValue.toFixed(2));
+            $('#modal-subtotal').text('Rs. ' + originalAmountValue.toFixed(2));
         }
         
         // Note: handleSummaryCouponApply is now defined above (right after couponCodes) so it's available immediately
@@ -2957,10 +2957,10 @@
                     
                     $('#' + m).html('<span style="color:#198754;font-weight:600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + lbl2 + '</span>');
                     $('#' + d).show();
-                    $('#' + a).text('-$' + disc.toFixed(2));
-                    $('#' + ap).text('$' + fin.toFixed(2));
-                    if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('$' + fin.toFixed(2));
-                    if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('$' + fin.toFixed(2));
+                    $('#' + a).text('-Rs. ' + disc.toFixed(2));
+                    $('#' + ap).text('Rs. ' + fin.toFixed(2));
+                    if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('Rs. ' + fin.toFixed(2));
+                    if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('Rs. ' + fin.toFixed(2));
                     
                     console.log('Coupon applied successfully!');
                     return true;
@@ -3047,10 +3047,10 @@
                     window.discountAmount = disc;
                     $('#' + m).html('<span style="color:#198754;font-weight:600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + lbl + '</span>');
                     $('#' + d).show();
-                    $('#' + a).text('-$' + disc.toFixed(2) + ' (' + lbl + ')');
-                    $('#' + ap).text('$' + fin.toFixed(2));
-                    if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('$' + fin.toFixed(2));
-                    if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('$' + fin.toFixed(2));
+                    $('#' + a).text('-Rs. ' + disc.toFixed(2) + ' (' + lbl + ')');
+                    $('#' + ap).text('Rs. ' + fin.toFixed(2));
+                    if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('Rs. ' + fin.toFixed(2));
+                    if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('Rs. ' + fin.toFixed(2));
                     return true;
                 };
             }

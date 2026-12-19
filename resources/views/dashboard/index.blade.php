@@ -180,7 +180,7 @@
                                                 </div>
                                                                         
                                                 <div style="font-size: 16px; color: #333; text-align: center;">
-                                                <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of ${{$paymentApprovePending->amount}} recorded;</p> -->
+                                                <!-- <p>Payment with  Reference{{$paymentApprovePending->payment_reference}} and amount of Rs. {{$paymentApprovePending->amount}} recorded;</p> -->
                                                 <p>Your registration is subject to verification and will be approved within 24 hrs</p>
                                                 </div>
                                             
@@ -294,13 +294,13 @@
                                     <!-- <div class="col-md-12" style="font-size: 16px; color: #333;">
                                     <p>
                                         Once you add all participants, proceed with payment.<br>
-                                        <strong>Pricing:</strong> Student Participants: ${{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: ${{ $payment_summary['adultPrice'] ?? '50.00' }}
+                                        <strong>Pricing:</strong> Student Participants: Rs. {{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: Rs. {{ $payment_summary['adultPrice'] ?? '50.00' }}
                                    </p>
                                     </div> -->
                                     <div class="col-md-12 text-center">
                                     <p> 
                                         Once you add all participants, proceed with payment.<br>
-                                        <strong>Pricing:</strong> Student Participants: ${{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: ${{ $payment_summary['adultPrice'] ?? '50.00' }}
+                                        <strong>Pricing:</strong> Student Participants: Rs. {{ $payment_summary['studentPrice'] ?? '150.00' }} | Adult Attendees: Rs. {{ $payment_summary['adultPrice'] ?? '50.00' }}
                                         <br>
                                        
                                     </p>
@@ -378,17 +378,17 @@
                                             <div class="row d-flex justify-content-center mt-3">
                                                 @if($payment_summary['amountPayable']>0)
                                                 <div class="col-md-6" style="display: flex; justify-content: center;">
-                                                    <p style="font-weight: bold;">Amount Payable: ${{ $payment_summary['amountPayable'] }}</p>
+                                                    <p style="font-weight: bold;">Amount Payable: Rs. {{ $payment_summary['amountPayable'] }}</p>
                                                 </div>
                                                 @endif
                                                 @if($payment_summary['paidAmount'])
                                                 <div class="col-md-6" style="display: flex; justify-content: center;">
-                                                    <p style="font-weight: bold;"> Total Amount Paid: ${{ $payment_summary['paidAmount'] }}</p>
+                                                    <p style="font-weight: bold;"> Total Amount Paid: Rs. {{ $payment_summary['paidAmount'] }}</p>
                                                 </div>
                                                 @endif
                                                 {{-- @if($payment_summary['refund'])
                                                 <div class="col-md-4" style="display: flex; justify-content: center;">
-                                                    <p style="font-weight: bold;"> Refund Amount: ${{ $payment_summary['refund'] }}</p>
+                                                    <p style="font-weight: bold;"> Refund Amount: Rs. {{ $payment_summary['refund'] }}</p>
                                                 </div>
                                                 @endif --}}
                                         </div>
@@ -403,7 +403,7 @@
                                         @if($payment_summary['amountPayable']>0)
                                             <div class="col-md-12 d-flex justify-content-center">
                                                 <h5 style="font-weight: bold;">
-                                                    Payment Pending : ${{$payment_summary['amountPayable'] }}
+                                                    Payment Pending : Rs. {{$payment_summary['amountPayable'] }}
                                                 </h5>
                                             </div>
                                             <div class="d-flex justify-content-center align-items-center mt-3">
@@ -414,7 +414,7 @@
                                         {{-- @if($payment_summary['refund'])
                                             <div class="col-md-12 d-flex justify-content-center">
                                                 <h5 style="font-weight: bold;">
-                                                    Refund Amount : ${{$payment_summary['refund'] }}
+                                                    Refund Amount : Rs. {{$payment_summary['refund'] }}
                                                 </h5>
                                             </div>
                                         @endif
@@ -458,7 +458,7 @@
                                                             <td>{{ $payment->payment_mode == 'Direct Bank Transfer' ? $payment->payment_reference : $payment->transaction_id }}</td>
                                                             <td>{{ $payment->payment_mode == 'Direct Bank Transfer' ? $payment->payment_date :  Carbon\Carbon::parse($payment->transaction_date)->format('d-M-Y h:h A') }}</td>
                                                             <td>{{ $payment->participants }}</td>
-                                                            <td>${{ $payment->payment_mode == 'Direct Bank Transfer' ?number_format($payment->amount,2): number_format($payment->paid_amount,2)}}</td>
+                                                            <td>Rs. {{ $payment->payment_mode == 'Direct Bank Transfer' ?number_format($payment->amount,2): number_format($payment->paid_amount,2)}}</td>
                                                             <td style="font-weight:500;{{$status=='Completed'?'color:green':'color:red'}}">{{$payment->status?$payment->status->status:'Pending' }}</td>
                                                             <td>{{ $payment->created_at }}</td>
                                                         </tr>
@@ -1066,7 +1066,7 @@
                 if (isNaN(finalAmount)) finalAmount = 1;
                 discountAmount = Math.round((originalTotal - finalAmount) * 100) / 100;
                 if (discountAmount < 0) discountAmount = 0;
-                discountLabel = 'Fixed price: $' + finalAmount.toFixed(2);
+                discountLabel = 'Fixed price: Rs. ' + finalAmount.toFixed(2);
             } else if (coupon.type === 'rise_student') {
                 var rise = Math.min(parseFloat(window.IRCC_RISE150_STUDENT_DISCOUNT) || 0, student);
                 rise = Math.round(rise * 100) / 100;
@@ -1141,13 +1141,13 @@
         // Update UI
         $('#' + messageId).html('<span style="color:#198754;font-weight:600;"><i class="fas fa-check-circle"></i> Coupon applied! ' + discountLabel + '</span>');
         $('#' + discountId).show();
-        $('#' + amountId).text('-$' + discountValue.toFixed(2) + ' (' + discountLabel + ')');
-        $('#' + payableId).text('$' + finalAmount.toFixed(2));
+        $('#' + amountId).text('-Rs. ' + discountValue.toFixed(2) + ' (' + discountLabel + ')');
+        $('#' + payableId).text('Rs. ' + finalAmount.toFixed(2));
 
         // Also update modal amounts if they exist
-        if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('$' + finalAmount.toFixed(2));
-        if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('$' + finalAmount.toFixed(2));
-        if ($('#summary-amount-payable').length) $('#summary-amount-payable').text('$' + finalAmount.toFixed(2));
+        if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
+        if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('Rs. ' + finalAmount.toFixed(2));
+        if ($('#summary-amount-payable').length) $('#summary-amount-payable').text('Rs. ' + finalAmount.toFixed(2));
 
         // Copy coupon code to modal field if it exists
         if ($('#coupon_code').length) $('#coupon_code').val(normalized);
@@ -1167,7 +1167,7 @@
         $('#' + inputId).val('');
         $('#' + messageId).html('');
         $('#' + discountId).hide();
-        $('#' + payableId).text('$' + originalAmount.toFixed(2));
+        $('#' + payableId).text('Rs. ' + originalAmount.toFixed(2));
 
         // Clear modal coupon if exists
         if ($('#coupon_code').length) {
@@ -1175,9 +1175,9 @@
             $('#coupon-message').html('');
             $('#coupon-discount').hide();
         }
-        if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('$' + originalAmount.toFixed(2));
-        if ($('#summary-amount-payable').length) $('#summary-amount-payable').text('$' + originalAmount.toFixed(2));
-        if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('$' + originalAmount.toFixed(2));
+        if ($('#modal-amount-payable').length) $('#modal-amount-payable').text('Rs. ' + originalAmount.toFixed(2));
+        if ($('#summary-amount-payable').length) $('#summary-amount-payable').text('Rs. ' + originalAmount.toFixed(2));
+        if ($('#summary-amount-payable-2').length) $('#summary-amount-payable-2').text('Rs. ' + originalAmount.toFixed(2));
     };
 
     // Delegated click handler for ALL coupon apply buttons (works for AJAX-loaded content)

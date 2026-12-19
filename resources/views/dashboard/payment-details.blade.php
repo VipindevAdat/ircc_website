@@ -22,7 +22,7 @@
             <div style="font-size: 16px; color: #333; text-align: center;">
                 <p>
                     Once you add all participants, proceed with payment.<br>
-                    <strong>Pricing:</strong> Student Participants: ${{ $payment_summary['studentPrice'] ?? number_format((float) config('ircc.student_price_early', 150), 2) }} | Adult Attendees: ${{ $payment_summary['adultPrice'] ?? '50.00' }}
+                    <strong>Pricing:</strong> Student Participants: Rs. {{ $payment_summary['studentPrice'] ?? number_format((float) config('ircc.student_price_early', 150), 2) }} | Adult Attendees: Rs. {{ $payment_summary['adultPrice'] ?? '50.00' }}
                 </p>
             </div>
         </div>
@@ -32,12 +32,12 @@
                     @if(!$payments->isEmpty())
                         <p style="margin-bottom: 15px">
                             <span>Amount Paid</span>
-                            <span class="float-end">${{ $payment_summary['paidAmount'] }}</span>
+                            <span class="float-end">Rs. {{ $payment_summary['paidAmount'] }}</span>
                         </p>
                     @endif
                     <p style="font-size: 16px; margin-bottom: 15px">
                         <span>Amount Per Participant</span>
-                        <span class="float-end">${{ $payment_summary['amountPerHead'] }}</span>
+                        <span class="float-end">Rs. {{ $payment_summary['amountPerHead'] }}</span>
                     </p>
                     @if($participantCount>0)
                     <p>
@@ -57,46 +57,46 @@
                         @if($payment_summary['subTotal']>0)
                         <p style="margin: 0;">
                             <span style="font-size: 16px; font-weight: bold;">Sub Total</span>
-                            <span id="dynamic-total-amount" class="float-end">${{ $payment_summary['subTotal'] }}</span>
+                            <span id="dynamic-total-amount" class="float-end">Rs. {{ $payment_summary['subTotal'] }}</span>
                         </p>
                         @endif
                         <p style="margin: 0; font-size: 16px;">
                             <span>Registered user Fee <span style="font-size: 12px"> ( {{$user->email}} )</span></span> 
-                            <span class="float-end">+ ${{ number_format($registrationFee,2) }}</span>
+                            <span class="float-end">+ Rs. {{ number_format($registrationFee,2) }}</span>
                         </p>
                         @if($payment_summary['paidAmount']>0)
                         <p style="margin: 0; font-size: 16px;">
                             <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                            <span class="float-end">- ${{ $payment_summary['paidAmount'] }}</span>
+                            <span class="float-end">- Rs. {{ $payment_summary['paidAmount'] }}</span>
                         </p>
                         @endif
                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                         <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                             <span>Total Amount Payable</span>
-                            <span class="float-end">${{ $payment_summary['amountPayable'] }}</span>
+                            <span class="float-end">Rs. {{ $payment_summary['amountPayable'] }}</span>
                         </p>
                     @else
                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                         @if($payment_summary['subTotal']>0)
                         <p style="margin: 0;">
                             <span style="font-size: 16px; font-weight: bold;">Sub Total</span>
-                            <span id="dynamic-total-amount" class="float-end">${{ $payment_summary['subTotal'] }}</span>
+                            <span id="dynamic-total-amount" class="float-end">Rs. {{ $payment_summary['subTotal'] }}</span>
                         </p>
                         @endif
                         <p style="margin: 0; font-size: 16px;">
                             <span>Registered user Fee <span style="font-size: 12px"> ( {{$user->email}} )</span></span> 
-                            <span class="float-end">+ ${{ number_format($registrationFee,2) }}</span>
+                            <span class="float-end">+ Rs. {{ number_format($registrationFee,2) }}</span>
                         </p>
                         @if($payment_summary['paidAmount']>0)
                         <p style="margin: 0; font-size: 16px;">
                             <span>Amount Paid <span style="font-size: 12px"></span></span> 
-                            <span class="float-end">- ${{ $payment_summary['paidAmount'] }}</span>
+                            <span class="float-end">- Rs. {{ $payment_summary['paidAmount'] }}</span>
                         </p>
                         @endif
                         <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                         <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                             <span>Total Amount Payable</span>
-                            <span class="float-end">${{ $payment_summary['amountPayable'] }}</span>
+                            <span class="float-end">Rs. {{ $payment_summary['amountPayable'] }}</span>
                         </p>
                     @endif
                 </div> -->
@@ -104,13 +104,13 @@
                     @if(!$payments->isEmpty())
                         <p style="margin-bottom: 15px">
                             <span>Amount Paid</span>
-                            <span class="float-end">${{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
+                            <span class="float-end">Rs. {{ $payment_summary['paidAmount'] ?? '0.00' }}</span>
                         </p>
                     @endif
                     <hr style="margin: 10px 0; border-top: 2px solid #f15b43;">
                     <p style="margin-bottom: 10px; font-size: 18px; font-weight: bold;">
                         <span>Total Amount Payable</span>
-                        <span class="float-end">${{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
+                        <span class="float-end">Rs. {{ $payment_summary['amountPayable'] ?? '0.00' }}</span>
                     </p>
                     {{-- Pricing breakdown is shown only on the Make Payment page --}}
 
@@ -163,7 +163,7 @@
                         </p>
                         <div class="row d-flex justify-content-center mt-3">
                             <div class="col-md-6" style="display: flex; justify-content: center;">
-                                <p style="font-weight: bold;">Amount Paid: ${{ $payment_summary['paidAmount']}}</p>
+                                <p style="font-weight: bold;">Amount Paid: Rs. {{ $payment_summary['paidAmount']}}</p>
                             </div>
                           
                         </div>
@@ -207,7 +207,7 @@
 
         function updatePaymentSection() {
             $('#participant-count').text(participantCount-paidParticipantCount);
-            $('#dynamic-total-amount').text('$' + totalAmount);
+            $('#dynamic-total-amount').text('Rs. ' + totalAmount);
             $('#payment').toggle(totalAmount !== 0);
             $('#payment-done').toggle(totalAmount == 0);
             $('#payment-info').toggle(participantCount ==0)
